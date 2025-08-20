@@ -1,0 +1,349 @@
+<!-- ============================================================== -->
+            <!-- Start Page Content here -->
+            <!-- ============================================================== -->
+            {% set exclude_div = exclude_div | default(False) %}
+            <!DOCTYPE html>
+            <html lang="en">
+            
+            <head>
+                <meta charset="utf-8" />
+                <title>ATR 360 | AIM</title>
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <meta content="A fully featured admin theme which can be used to build CRM, CMS, etc." name="description" />
+                <meta content="Coderthemes" name="author" />
+                <!-- App favicon -->
+                <link rel="shortcut icon" href="{{ url_for('static', filename='assets/images/aim_images/ATR_icon.ico') }}">
+            
+                <!-- third party css -->
+                <link href="{{ url_for('static', filename='assets/css/vendor/jquery-jvectormap-1.2.2.css') }}" rel="stylesheet" type="text/css" />
+                <link href="{{ url_for('static', filename='assets/css/vendor/dataTables.bootstrap5.css') }}" rel="stylesheet" type="text/css" />
+                <link href="{{ url_for('static', filename='assets/css/vendor/responsive.bootstrap5.css') }}" rel="stylesheet" type="text/css" />
+                <!-- Include jsVectorMap CSS -->
+                <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsvectormap/dist/css/jsvectormap.min.css">
+                <!-- third party css end -->
+                <link href="{{ url_for('static', filename='assets/css/vendor/dataTables.bootstrap5.css') }}" rel="stylesheet" type="text/css" />
+                <link href="{{ url_for('static', filename='assets/css/vendor/responsive.bootstrap5.css') }}" rel="stylesheet" type="text/css" />
+                <link href="{{ url_for('static', filename='assets/css/vendor/buttons.bootstrap5.css') }}" rel="stylesheet" type="text/css" />
+                <link href="{{ url_for('static', filename='assets/css/vendor/select.bootstrap5.css') }}" rel="stylesheet" type="text/css" />
+                <link href="{{ url_for('static', filename='assets/css/vendor/fixedHeader.bootstrap5.css') }}" rel="stylesheet" type="text/css" />
+        <!-- third party css -->
+        <!-- third party css end -->
+    
+        <!-- App css -->
+      
+                <!-- App css -->
+                <link href="{{ url_for('static', filename='assets/css/icons.min.css') }}" rel="stylesheet" type="text/css" />
+                <link href="{{ url_for('static', filename='assets/css/app.min.css') }}" rel="stylesheet" type="text/css" id="app-style"/>
+                <!-- <script>
+                    document.addEventListener("DOMContentLoaded", function () {
+                        document.querySelector(".button-menu-mobile.open-left").click();
+                    });
+                </script> -->
+            </head>
+            <body class="loading" data-layout-color="light" data-leftbar-theme="dark" data-layout-mode="fluid" data-rightbar-onstart="true">
+                <!-- Begin page -->
+        <div class="wrapper">
+            <!-- ========== Left Sidebar Start ========== -->
+            <div class="leftside-menu">
+    
+                <!-- LOGO -->
+                <a href="index.html" class="logo text-center logo-light">
+                    <span class="logo-lg">
+                        <img src="{{ url_for('static', filename='assets/images/aim_images/ATR_logo.png') }}" alt="" height="40">
+                    </span>
+                    <span class="logo-sm">
+                        <img src="{{ url_for('static', filename='assets/images/aim_images/ATR_logo.png') }}" alt="" height="16">
+                    </span>
+                </a>
+                <!-- LOGO -->
+                <a href="index.html" class="logo text-center logo-dark">
+                    <span class="logo-lg">
+                        <img src="{{ url_for('static', filename='assets/images/aim_images/ATR_logo.png') }}" alt="" height="16">
+                    </span>
+                    <span class="logo-sm">
+                        <img src="{{ url_for('static', filename='assets/images/aim_images/ATR_logo.png') }}" alt="" height="16">
+                    </span>
+                </a>
+    
+                <div class="h-100" id="leftside-menu-container" data-simplebar>
+
+                    <!--- Sidemenu -->
+                    <ul class="side-nav">
+
+                        <li class="side-nav-title side-nav-item">Navigation</li>
+
+                        <li class="side-nav-item">
+                            <a  href="{{ url_for('web.admin_home') }}" aria-expanded="false"  class="side-nav-link">
+                            
+                                    <a data-bs-toggle="collapse" href="#dashboard" aria-expanded="false" aria-controls="assetManagement" class="side-nav-link">
+                                        <i class="mdi mdi-chart-box-outline"></i>
+                                        
+                                        <span> Dashboard</span>
+                                    </a>
+                                    <div class="collapse" id="dashboard">
+                                        <ul class="">
+                                            <li>
+                                                <a href="{{ url_for('web.admin_home') }}" class="side-nav-link" ><span class="mdi mdi-square-edit-outline"></span>Home</a>
+                                            </li>
+                                            <li>
+                                                <button class="btn btn-link text-white side-nav-link"  ><span class="mdi mdi-square-edit-outline"></span>Edit</button>
+                                            </li>
+                                            <!--li>
+                                                <button class="btn btn-link">Assets</button>
+                                            </li-->
+                                           
+                                        </ul>
+                                    </div>
+                                </li>
+                            </a>
+                           
+                        </li>
+                        <li class="side-nav-item">
+                            <a data-bs-toggle="collapse" href="#assetManagement" aria-expanded="false" aria-controls="assetManagement" class="side-nav-link">
+                                <i class="mdi mdi-cylinder"></i>
+                                
+                                <span>  Asset Management</span>
+                            </a>
+                            <div class="collapse" id="assetManagement">
+                                <ul class="">
+                                    <li>
+                                        <button class="btn btn-link text-white"  onclick="display_farms();">Tank Farms</button>
+                                    </li>
+                                    <!--li>
+                                        <button class="btn btn-link">Assets</button>
+                                    </li-->
+                                   
+                                </ul>
+                            </div>
+                        </li>
+                        <li class="side-nav-item">
+                            <a data-bs-toggle="collapse" href="#settingsMenu" aria-expanded="false" aria-controls="settingsMenu" class="side-nav-link">
+                                <i class="mdi mdi-cog-outline"></i>
+                                
+                                <span>  Settings</span>
+                            </a>
+                            <div class="collapse" id="settingsMenu">
+                                <ul class="side-nav-second-level">
+                                    <li class="nav-item">
+                                        <a class="nav-link" href="{{ url_for('web.manage_companies') }}">Manage Companies</a>
+                                    </li>
+                                    <!-- <li class="nav-item">
+                                        <a class="nav-link" href="{{ url_for('web.edit_farm') }}">Edit Farm</a>
+                                    </li> -->
+                                    <li class="nav-item">
+                                        <a class="nav-link" href="{{ url_for('web.manage_users') }}">Users</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" href="{{ url_for('web.register') }}">Create user</a>
+                                    </li>
+                                   
+                                    
+                                </ul>
+                            </div>
+                        </li>
+                       
+
+                    
+                    <!-- End Sidebar -->
+
+                    <div class="clearfix"></div>
+
+                </div>
+                <!-- Sidebar -left -->
+
+            </div>
+       
+            <!-- Left Sidebar End -->
+
+            <!-- ============================================================== -->
+            <!-- Start Page Content here -->
+            <!-- ============================================================== -->
+
+            <div class="content-page">
+                <div class="content">
+                    <!-- Topbar Start -->
+                    <div class="navbar-custom">
+                        <ul class="list-unstyled topbar-menu float-end mb-0">
+                            <li class="dropdown notification-list d-lg-none">
+                                <a class="nav-link dropdown-toggle arrow-none" data-bs-toggle="dropdown" href="#" role="button" aria-haspopup="false" aria-expanded="false">
+                                    <i class="dripicons-search noti-icon"></i>
+                                </a>
+                                <div class="dropdown-menu dropdown-menu-animated dropdown-lg p-0">
+                                    <form class="p-3">
+                                        <input type="text" class="form-control" placeholder="Search ..." aria-label="Recipient's username">
+                                    </form>
+                                </div>
+                            </li>
+
+                            <!-- <li class="notification-list">
+                                <a class="nav-link end-bar-toggle" href="javascript: void(0);">
+                                    <i class="dripicons-gear noti-icon"></i>
+                                </a>
+                            </li> -->
+                            
+                            <div class="d-flex align-self-start dropdown user-pro-dropdown">
+                                <a class="dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <!-- <img class="rounded me-2 mt-1" 
+                                         src="{{ url_for('static', filename=session.get('profile_image', 'assets/images/aim_images/avatar.png')) }}" 
+                                         alt="Current user image" height="48"> -->
+                                    <div class="w-100 overflow-hidden">
+                                        <h5 class="mt-1 mb-0">{{ session.get('first_name', 'User') }} {{ session.get('last_name', '') }}</h5> <!-- Display first and last names -->
+                                        <p class="mb-1 mt-1 text-muted">{{ session.get('role_name', 'User Role') }}</p>
+                                    </div>
+                                </a>
+                                <div class="dropdown-menu dropdown-menu-end">
+                                    <!-- Dropdown items -->
+                                    <a href="javascript:void(0);" class="dropdown-item">
+                                        <i class="mdi mdi-account-circle me-1"></i> My Profile
+                                    </a>
+                                    <a href="javascript:void(0);" class="dropdown-item">
+                                        <i class="mdi mdi-lock-outline me-1"></i> Lock Screen
+                                    </a>
+                                    <a href="{{ url_for('web.logout') }}" class="dropdown-item">
+                                        <i class="mdi mdi-logout me-1"></i> Sign out
+                                    </a>
+                                </div>
+                            </div>
+
+                        </ul>
+                        <button class="button-menu-mobile open-left">
+                            <i class="mdi mdi-menu"></i>
+                        </button>
+                        <div class="d-flex align-self-start ms-3">
+                            <img class="d-flex align-self-start rounded me-2" 
+                                 src="{{ url_for('static', filename=company_logo) }}" 
+                                 alt="Company logo" height="88">
+                            
+                            <div class="w-100 overflow-hidden">
+                                <h4 class="mt-3" id="company_name"></h4>
+                                <!-- <p class="mb-1 mt-1 text-muted">Current User</p> -->
+                            </div>
+                        </div>
+                    </div>
+             
+                    <!-- end Topbar -->
+                <!-- content -->
+
+                <!-- Footer Start -->
+                <!-- <footer class="footer">
+                    <div class="container-fluid">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <script>document.write(new Date().getFullYear())</script> © Hyper - Coderthemes.com
+                            </div>
+                            <div class="col-md-6">
+                                <div class="text-md-end footer-links d-none d-md-block">
+                                    <a href="javascript: void(0);">About</a>
+                                    <a href="javascript: void(0);">Support</a>
+                                    <a href="javascript: void(0);">Contact Us</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </footer> -->
+                <!-- end Footer -->
+
+            </div>
+           
+            
+            <!-- <div class="container-fluid">
+                {% if not exclude_div %}
+                
+                <div class="row">
+                    <div class="col-12">
+                        <div class="page-title-box">
+                            <div class="page-title-right">
+                                <ul class="nav nav-pills bg-nav-pills nav-justified mb-3">
+                                    <li class="nav-item">
+                                        <a href="#aboutme" data-bs-toggle="tab" aria-expanded="false" class="nav-link rounded-2 active">
+                                            Details
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a href="#timeline" data-bs-toggle="tab" aria-expanded="true" class="nav-link rounded-0">
+                                            Map
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a href="#timeline" data-bs-toggle="tab" aria-expanded="true" class="nav-link rounded-0">
+                                            Layout
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a href="#timeline" data-bs-toggle="tab" aria-expanded="true" class="nav-link rounded-0">
+                                            3D
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a href="#settings" data-bs-toggle="tab" aria-expanded="false" class="nav-link rounded-0">
+                                            Settings
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                <!-- end page title -->
+            <!-- ============================================================== -->
+            <!-- End Page content -->
+            <!-- ============================================================== -->
+           
+            {% block contentFirstPage%}
+        
+            {% endblock%}
+            {% block contentHomePage%}
+        
+            {% endblock%}
+            {% block contentAssestDashboard%}
+        
+            {% endblock%}
+            {% block content_farm_dashboard%}
+        
+            {% endblock%}
+            {% block userRegisterPage%}
+
+            {% endblock%}
+            {% block EditCompanyPage%}
+
+            {% endblock%}
+            {% block EditFarmPage%}
+
+            {% endblock%}
+            {% block ManageUsersPage%}
+
+            {% endblock%}
+            {% block ETLPreviewPage%}
+
+            {% endblock%}
+            
+        </div> -->
+       
+      
+        </body>
+
+         <!-- third party js -->
+         <script src="{{ url_for('static', filename='aassets/js/vendor/jquery.dataTables.min.js') }}"></script>
+         <script src="{{ url_for('static', filename='aassets/js/vendor/dataTables.buttons.min.js') }}"></script>
+         <script src="{{ url_for('static', filename='aassets/js/vendor/buttons.bootstrap5.min.js') }}"></script>
+         <script src="{{ url_for('static', filename='aassets/js/vendor/buttons.html5.min.js') }}"></script>
+         <script src="{{ url_for('static', filename='aassets/js/vendor/buttons.flash.min.js') }}"></script>
+         <script src="{{ url_for('static', filename='aassets/js/vendor/buttons.print.min.js') }}"></script>
+         <script src="{{ url_for('static', filename='aassets/js/vendor/dataTables.keyTable.min.js') }}"></script>
+         <script src="{{ url_for('static', filename='aassets/js/vendor/dataTables.select.min.js') }}"></script>
+         <script src="{{ url_for('static', filename='aassets/js/vendor/fixedColumns.bootstrap5.min.js') }}"></script>
+         <script src="{{ url_for('static', filename='aassets/js/vendor/fixedHeader.bootstrap5.min.js') }}"></script>
+        <!-- Include jsVectorMap JS -->
+        <script src="https://cdn.jsdelivr.net/npm/jsvectormap/dist/js/jsvectormap.min.js"></script>
+
+        <!-- Include the specific map file (e.g., world map) -->
+        <script src="https://cdn.jsdelivr.net/npm/jsvectormap/dist/maps/world.js"></script>
+
+        <!-- Include your custom map.js -->
+        <script src="{{ url_for('static', filename='assets/js/map.js') }}"></script>
+        </html>
+        <!-- END wrapper -->
+
+        <!-- Right Sidebar -->

@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% block content_farm_dashboard %}
+<div class="content mt-3">
+    <div class="container-fluid">
+        <!--h1 class="mb-4">Oil Tank Storage Asset Dashboard</h1-->
+
+        <div class="row">
+            <!-- Asset Metadata Card -->
+             <input type="hidden" id="farmId" value="{{ asset_id }}">
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-body">
+                                      <h5 class="card-title mb-4">Asset Details<hr style="backgroundColor:#f4f7fa"/></h5>
+    <div class="row g-3">
+      
+      <div class="col-md-6">
+        <p class="mb-1"><strong>Name:</strong> <span id="asset_name">5000 cubic metre</span></p>
+      </div>
+      
+      <div class="col-md-6">
+        <p class="mb-1"><strong>Type:</strong> <span id="description">Fixed Roof</span></p>
+      </div>
+
+      <div class="col-md-6">
+        <p class="mb-1"><strong>Material:</strong> <span id="material">Aluminium</span></p>
+      </div>
+
+      <div class="col-md-6">
+        <p class="mb-1"><strong>Diameter:</strong> <span id="type_description">10.5 m</span></p>
+      </div>
+
+      <div class="col-md-6">
+        <p class="mb-1"><strong>Height:</strong> <span id="type_name">12.8 m</span></p>
+      </div>
+
+      <div class="col-md-6">
+        <p class="mb-1"><strong>Service / Content:</strong> <span id="capacity">Diesel</span></p>
+      </div>
+
+      <div class="col-md-6">
+        <p class="mb-1"><strong>Capacity:</strong> <span id="content_level">5000 cubic metre</span></p>
+      </div>
+
+      <div class="col-md-6">
+        <p class="mb-1"><strong>Location:</strong> <span id="asset_location">Baton Rouge Plant 2</span></p>
+      </div>
+
+    </div>
+
+       
+                    </div>
+                </div>
+            </div>
+
+            <!-- Work Orders Card -->
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-body" data-simplebar style="max-height: 292px">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h4 class="header-title">Works Orders</h4>
+                            <div class="dropdown">
+                                <a href="#" class="dropdown-toggle arrow-none card-drop p-0" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="mdi mdi-dots-vertical"></i>
+                                </a>
+                                <div class="dropdown-menu dropdown-menu-end">
+                                    <a href="{{'web.preview_svg'}}" class="dropdown-item">SVG View</a>
+                                    <a href="javascript:void(0);" class="dropdown-item">Export Report</a>
+                                </div>
+                            </div>
+                        </div>
+    
+                        <div class="tab-pane" id="activities">
+                            <table  class="table table-striped" >
+                                <thead>
+                                  <tr>
+                                  
+                                    <th>Description</th>
+                                    <th>Performed By</th>
+                                    <th>Status</th>
+                                    <th>Start Date</th>
+                                    <th>End Date</th>
+                                    <th>Created At</th>
+                                  </tr>
+                                </thead>
+                                <tbody id="eventsTable"></tbody>
+                              </table>
+    
+                        <div class="d-flex align-items-center border border-light rounded p-2 mb-2">
+                           
+                        
+                        </div>
+    
+                            </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Asset Images Card -->
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="card-title">Asset Images</h4>
+                        <img src="/static/uploads/images/tank_image.jpg" alt="Tank T-101" class="img-fluid rounded">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <!-- KPI Trends Graph Card -->
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h4 class="card-title">Farms/Terminals</h4>
+                        <div>
+                            <!-- Icons for switching views -->
+                            <button id="btn-map-view" class="btn btn-outline-primary rounded-pill">Actvities</button>
+                            <button id="btn-pdf-view" class="btn btn-outline-secondary rounded-pill">Asset Lifecycle</button>
+                            <button id="btn-table-view" class="btn btn-outline-success rounded-pill">Trends</button>
+                            <button id="btn-level-view" class="btn btn-outline-danger rounded-pill">Documents</button>
+                            <button onclick="show3D('{{farmId}}', 'true');" class="btn btn-outline-danger rounded-pill">3D View</button>
+                       </div>
+                    </div>
+                    <div class="card-body" data-simplebar style="max-height: 492px;">
+                        <div id="map-view" style="display: block;">
+                            {%  include "Farm/weather_trends.html" %}
+                        </div>
+                        
+                        <div id="pdf-view" style="display: none;">
+                            <iframe 
+                            src="/static/uploads/farm_layouts/{{farm_Id}}.pdf#toolbar=0&zoom=100&view=FitH&navpanes=0&scrollbar=0&statusbar=0&messages=0&navpanes=0&zoom=100" 
+                            width="100%" height="732px" frameborder="0" 
+                            allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true"
+                            style="border: none;">
+                        </iframe>
+                        </div>
+                        
+                        <div id="table-view" style="display: none;">
+                            {%  include "Asset/assets-table.html" %}
+                        </div>
+                        <!-- <div id="3d-view" style="display: none;">
+                            <iframe id="3d-viewer1" class="rounded-3" width="100%" heighfarm_layoutt="732px" frameborder="0"></iframe>
+                        </div>    -->
+                        <div id="level-view" class="chart-container" style="width: 100%; height: 400px;">
+                            <canvas id="assetVolumeChart"></canvas>
+                            
+                        </div> 
+                        
+                    </div>
+                    
+                </div>
+            </div>
+
+            <!-- 3D View Button Card -->
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <h4 class="card-title">3D View</h4>
+                        <p>Explore the asset in an interactive 3D environment.</p>
+                        <button class="btn btn-primary" onclick="show3D('{{ farmId }}', 'false');">View in 3D</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // KPI Chart Example
+    const ctx = document.getElementById('kpiChart').getContext('2d');
+    const kpiChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May'],
+            datasets: [{
+                label: 'Tank Utilization (%)',
+                data: [75, 80, 78, 85, 90],
+                borderColor: '#4CAF50',
+                backgroundColor: 'rgba(76, 175, 80, 0.2)',
+                fill: true,
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top',
+                }
+            }
+        }
+    });
+
+    // 3D Viewer Function
+    function show3D(id, isAsset) {
+        $('#modelViewerModal').modal('show');
+        document.getElementById('3d-viewer').src = `https://project-viewer-bay.vercel.app/${id}?isAsset=${isAsset}`;
+    }
+</script>
+
+<!-- 3D Viewer Modal -->
+<div class="modal fade" id="modelViewerModal" tabindex="-1" aria-labelledby="modelViewerModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen">
+        <div class="modal-content">
+            <div class="modal-body" style="padding: 0px; margin: 0px;">
+                <iframe id="3d-viewer" class="rounded-3" width="100%" height="100%" frameborder="0"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="{{ url_for('static', filename='assets/js/AssetHistory.js') }}"></script>
+{% endblock %}

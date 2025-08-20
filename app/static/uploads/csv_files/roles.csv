@@ -1,0 +1,12 @@
+id,name,description
+1,Admin,Administrator with full access
+2,Tank Farm Engineer,Designs and improves tank farm infrastructure
+3,Asset Manager,Manages asset inventory and maintenance
+4,Maintenance Supervisor,Supervises maintenance activities
+5,Operator,Operates equipment and monitors processes
+6,HSE Officer,Ensures safety standards and compliance with regulations
+7,Corrosion Engineer,Ensures tanks and pipelines are protected from corrosion
+8,Process Engineer,Optimizes process efficiency and quality
+9,Mechanical Technician,Performs mechanical maintenance tasks
+10,Electrical Technician,Performs electrical maintenance tasks
+11,Guest,Limited access for viewing data

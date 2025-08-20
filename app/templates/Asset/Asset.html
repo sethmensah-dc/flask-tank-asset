@@ -1,0 +1,139 @@
+<div class="modal fade show" id="EditAsset" data-bs-backdrop="static" tabindex="-1" aria-labelledby="modalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalLabel">Edit Asset</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="fileInput" class="form-label">Upload File <i>(CSV)</i></label>
+                    <input class="form-control" type="file" id="fileInput">
+                </div>
+                <hr style="color:#0056b3;">
+                
+                <form action="/update_asset" method="POST">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label class="form-label">Asset ID</label>
+                            <input type="text" name="asset_id" class="form-control" value="123456" readonly>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Company</label>
+                            <select name="company_id" class="form-select">
+                                <option value="1">Company A</option>
+                                <option value="2">Company B</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Location</label>
+                            <select name="location_id" class="form-select">
+                                <option value="10">Location X</option>
+                                <option value="20">Location Y</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Farm (Optional)</label>
+                            <input type="text" name="farm_id" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Asset Name</label>
+                            <input type="text" name="name" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Asset Type</label>
+                            <select name="asset_type_id" class="form-select">
+                                <option value="101">Type A</option>
+                                <option value="102">Type B</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Description</label>
+                            <textarea name="description" class="form-control" rows="2"></textarea>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Installation Date</label>
+                            <input type="date" name="installation_date" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Manufactured Date</label>
+                            <input type="date" name="manufactured_date" class="form-control">
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Commission Date</label>
+                            <input type="date" name="commission_date" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Decommission Date</label>
+                            <input type="date" name="decommission_date" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Status</label>
+                            <select name="status" class="form-select">
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <h5 class="mt-4">Tank Properties</h5>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label class="form-label">Capacity (barrels)</label>
+                            <input type="number" name="capacity" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Current Volume</label>
+                            <input type="number" name="current_volume" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Model ID</label>
+                            <input type="text" name="model_id" class="form-control">
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Diameter</label>
+                            <input type="number" name="diameter" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Height</label>
+                            <input type="number" name="height" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Material</label>
+                            <select name="material_id" class="form-select">
+                                <option value="1">Steel</option>
+                                <option value="2">Plastic</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Content Type</label>
+                            <select name="content_id" class="form-select">
+                                <option value="1">Oil</option>
+                                <option value="2">Water</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        <button type="submit" class="btn btn-success px-4">Update Asset</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

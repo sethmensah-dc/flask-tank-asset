@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block DataPreviewPage %}
+<div class="card">
+    <div class="card-header bg-info text-white">
+        <h2>Preview & Map Columns</h2>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('web.process_file') }}">
+            <input type="hidden" name="filename" value="{{ filename }}">
+            
+            <div class="mb-3">
+                <label for="table" class="form-label">Select Database Table</label>
+                <select class="form-select" id="table" name="table" required onchange="updateMappingTable()">
+                    <option value="" disabled selected>Select a table</option>
+                    {% for table_name, columns in tables.items() %}
+                        <option value="{{ table_name }}" {% if selected_table == table_name %}selected{% endif %}>{{ table_name }}</option>
+                    {% endfor %}
+                </select>
+                <div class="form-text">Choose the database table to map the CSV data.</div>
+            </div>
+            
+            <h4 class="mb-3">Sample Data Preview</h4>
+            <div class="table-responsive mb-4">
+                <table class="table table-striped table-bordered">
+                    <thead class="table-dark">
+                        <tr>
+                            {% for column in columns %}
+                                <th>{{ column }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in sample_data %}
+                            <tr>
+                                {% for column in columns %}
+                                    <td>{{ row[column] }}</td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <h4 class="mb-3">Column Mapping</h4>
+            <p>Map the CSV columns to database columns below. Unmapped columns will be skipped.</p>
+            
+            <table class="table table-bordered" id="mapping-table">
+                <thead class="table-light">
+                    <tr>
+                        <th>Database Column</th>
+                        <th>CSV Column</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for db_col in db_columns %}
+                        <tr>
+                            <td>{{ db_col }}</td>
+                            <td>
+                                <select name="{{ db_col }}" class="form-select">
+                                    <option value="">-- Skip --</option>
+                                    {% for csv_col in columns %}
+                                        <option value="{{ csv_col }}">{{ csv_col }}</option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                <button type="submit" class="btn btn-success">Process Data</button>
+                <a href="{{ url_for('web.home') }}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="container mt-4">
+    <h2>CSV File Preview</h2>
+
+    <!-- File Information -->
+    <p><strong>Uploaded File:</strong> {{ filename }}</p>
+
+    <!-- Sample Data Preview -->
+    <h4>Sample Data</h4>
+    <div class="table-responsive">
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    {% for column in columns %}
+                        <th>{{ column }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in sample_data %}
+                    <tr>
+                        {% for column in columns %}
+                            <td>{{ row[column] }}</td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const tables = {{ tables | tojson }};
+    const mappingTable = document.getElementById('mapping-table');
+
+    function updateMappingTable() {
+        const selectedTable = document.getElementById('table').value;
+        const dbColumns = tables[selectedTable] || [];
+        
+        // Clear existing rows
+        mappingTable.querySelector('tbody').innerHTML = '';
+
+        // Populate rows based on selected table
+        dbColumns.forEach(dbCol => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${dbCol}</td>
+                <td>
+                    <select name="${dbCol}" class="form-select">
+                        <option value="">-- Skip --</option>
+                        {% for csv_col in columns %}
+                            <option value="{{ csv_col }}">{{ csv_col }}</option>
+                        {% endfor %}
+                    </select>
+                </td>
+            `;
+            mappingTable.querySelector('tbody').appendChild(row);
+        });
+    }
+</script>
+{% endblock %}

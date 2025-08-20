@@ -1,0 +1,101 @@
+<div class="table-responsive">
+    <!-- Add an input field for live search -->
+    <div class="mb-3">
+        <label for="search-input" class="form-label">Search Farms:</label>
+        <input type="text" id="search-input" class="form-control" placeholder="Search by any field...">
+    </div>
+
+    <table id="farmTable" class="table dt-responsive nowrap w-100">
+        <thead class="table-light">
+            <tr>
+                <th>Farm ID</th>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for farm in farms %}
+            <tr>
+                <td>{{ farm.farm_id }}</td>
+                <td>{{ farm.name }}</td>
+                <td>{{ farm.description }}</td>
+                <td>
+                    {% if farm.status == 'active' %}
+                    <span class="status-circle bg-success"></span> Active
+                    {% elif farm.status == 'inactive' %}
+                    <span class="status-circle bg-danger"></span> Inactive
+                    {% else %}
+                    <span class="status-circle bg-warning"></span> {{ farm.status }}
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Include DataTables CSS and JS -->
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        // Initialize DataTable
+        const table = $('#farmTable').DataTable({
+            paging: true, // Enable pagination
+            scrollY: '300px', // Set vertical scrolling height
+            scrollCollapse: true, // Allow table height to adjust
+            responsive: true // Make the table responsive
+        });
+
+        // Add live search functionality
+        $('#search-input').on('keyup', function () {
+            console.log('Search input value:', this.value); // Debugging
+            table.search(this.value).draw();
+        });
+    });
+</script>
+
+<style type="text/css">
+.status-circle {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 5px;
+    animation: pulse 1.5s infinite;
+}
+
+/* Green Circle for Active */
+.bg-success {
+    background-color: #28a745;
+}
+
+/* Red Circle for Inactive */
+.bg-danger {
+    background-color: #dc3545;
+}
+
+/* Yellow Circle for Other Statuses */
+.bg-warning {
+    background-color: #ffc107;
+}
+
+/* Pulse Animation */
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.5);
+        opacity: 0.5;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+</style>

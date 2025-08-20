@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header bg-success text-white">
+        <h2>ETL Process Completed</h2>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-success">
+            <h4 class="alert-heading">Success!</h4>
+            <p>Successfully processed and loaded <strong>{{ record_count }}</strong> records into the database.</p>
+            <hr>
+            <p class="mb-0">The following columns were imported: {{ columns|join(', ') }}</p>
+        </div>
+        
+        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+            <a href="{{ url_for('home') }}" class="btn btn-primary">Upload Another File</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

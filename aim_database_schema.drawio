@@ -1,0 +1,44 @@
+<?xml version="1.0" ?>
+<mxfile host="app.diagrams.net">
+  <diagram name="AIM Database Schema">
+    <mxGraphModel>
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="2" value="&lt;b&gt;User&lt;/b&gt;&lt;br&gt;id&lt;br&gt;username&lt;br&gt;email&lt;br&gt;hashed_password&lt;br&gt;company_id" style="shape=swimlane;childLayout=stackLayout;startSize=20;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="160" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="3" value="&lt;b&gt;Role&lt;/b&gt;&lt;br&gt;id&lt;br&gt;name&lt;br&gt;permissions" style="shape=swimlane;childLayout=stackLayout;startSize=20;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="220" y="40" width="160" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="4" value="&lt;b&gt;UserRole&lt;/b&gt;&lt;br&gt;user_id&lt;br&gt;role_id" style="shape=swimlane;childLayout=stackLayout;startSize=20;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="400" y="40" width="160" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="5" value="&lt;b&gt;Company&lt;/b&gt;&lt;br&gt;id&lt;br&gt;name" style="shape=swimlane;childLayout=stackLayout;startSize=20;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="580" y="40" width="160" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="6" value="&lt;b&gt;TankFarm&lt;/b&gt;&lt;br&gt;id&lt;br&gt;name&lt;br&gt;company_id" style="shape=swimlane;childLayout=stackLayout;startSize=20;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="760" y="40" width="160" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="7" value="&lt;b&gt;Asset&lt;/b&gt;&lt;br&gt;id&lt;br&gt;name&lt;br&gt;status&lt;br&gt;lifecycle_stage&lt;br&gt;tank_farm_id&lt;br&gt;company_id" style="shape=swimlane;childLayout=stackLayout;startSize=20;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="240" width="160" height="108" as="geometry"/>
+        </mxCell>
+        <mxCell id="8" value="&lt;b&gt;WorkOrder&lt;/b&gt;&lt;br&gt;id&lt;br&gt;asset_id&lt;br&gt;status&lt;br&gt;created_by&lt;br&gt;due_date" style="shape=swimlane;childLayout=stackLayout;startSize=20;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="220" y="240" width="160" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="9" value="&lt;b&gt;Checklist&lt;/b&gt;&lt;br&gt;id&lt;br&gt;work_order_id&lt;br&gt;description&lt;br&gt;is_done" style="shape=swimlane;childLayout=stackLayout;startSize=20;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="400" y="240" width="160" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="10" value="&lt;b&gt;Compliance&lt;/b&gt;&lt;br&gt;id&lt;br&gt;asset_id&lt;br&gt;score&lt;br&gt;description" style="shape=swimlane;childLayout=stackLayout;startSize=20;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="580" y="240" width="160" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="11" value="&lt;b&gt;Notification&lt;/b&gt;&lt;br&gt;id&lt;br&gt;message&lt;br&gt;user_id&lt;br&gt;is_read" style="shape=swimlane;childLayout=stackLayout;startSize=20;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="760" y="240" width="160" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="12" value="&lt;b&gt;AuditLog&lt;/b&gt;&lt;br&gt;id&lt;br&gt;user_id&lt;br&gt;timestamp&lt;br&gt;action&lt;br&gt;object_type&lt;br&gt;object_id&lt;br&gt;ip_address" style="shape=swimlane;childLayout=stackLayout;startSize=20;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="440" width="160" height="126" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

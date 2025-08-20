@@ -1,0 +1,41 @@
+
+  
+            <div class="card">
+                <div class="card-body">
+                    
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="header-title">Tank Farms</h4>
+                        <button data-bs-toggle="modal" data-bs-target="#AddFarm" type="button" class="btn btn-success rounded-pill" onclick="showSaveFarmModal('{{company_id}}')">
+                            <i class="mdi mdi-plus"></i> Create New Farm
+                         </button>
+                    </div>
+
+                    <!-- Search Input -->
+                    <input type="text" id="searchInput" class="form-control mb-3" placeholder="Search tank farms...">
+                   <input type="hidden" value="{{company_id}}" id="farm_company_id" >
+                   <input type="hidden" value="{{company_id}}" id="company-details" class="form-control">
+                   <input type="hidden" value="{{company_id}}" id="Farms" class="form-control">
+                 
+                 
+                    <!-- Tank Farms Table -->
+                    <div class="table-responsive">
+                        <table class="table table-centered table-striped table-hover" id="farms-table">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Status</th>
+                                    <th>Location</th>
+                                    <th></th>
+
+                                </tr>
+                            </thead>
+                            <tbody id="assets-table-body">
+                                <!-- Rows will be dynamically populated -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div> <!-- end card-body -->
+            </div> <!-- end card -->
+       
+    
+

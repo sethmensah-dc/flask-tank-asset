@@ -1,0 +1,9 @@
+id,name,description
+1,Fixed Roof Tank,Standard atmospheric storage tank
+2,Floating Roof Tank,Tank with floating roof for volatiles
+3,Spherical Tank,Pressure vessel for gas storage
+4,Process Pump,Fluid transfer pump
+5,Control Valve,Flow control valve
+6,Pipeline,Product transfer line
+7,Heat Exchanger,Temperature control equipment
+8,Compressor,Gas compression system

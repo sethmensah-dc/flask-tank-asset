@@ -1,0 +1,94 @@
+<div id="chart"></div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const farmId = sessionStorage.getItem("Farm_id"); // Retrieve the farm ID from session storage
+
+    // Fetch temperature and humidity data from the API
+    fetch(`/farm/${farmId}/full_report`)
+      .then(response => response.json())
+      .then(data => {
+        const environmentalConditions = data[0]?.environmental_conditions || [];
+
+        // Extract temperature, humidity, and timestamps
+        const temperatures = environmentalConditions.map(condition => condition.temperature);
+        const humidities = environmentalConditions.map(condition => condition.humidity);
+        const timestamps = environmentalConditions.map(condition => condition.timestamp);
+
+        // Generate the chart
+        const options = {
+          series: [
+            {
+              name: 'Temperature (°C)',
+              data: temperatures
+            },
+            {
+              name: 'Humidity (%)',
+              data: humidities
+            }
+          ],
+          chart: {
+            height: 350,
+            type: 'area',
+            toolbar: {
+              show: true
+            }
+          },
+          colors: ['#FF4560', '#008FFB'],
+          dataLabels: {
+            enabled: false
+          },
+          stroke: {
+            curve: 'smooth',
+            width: 2
+          },
+          fill: {
+            type: 'gradient',
+            gradient: {
+              shadeIntensity: 1,
+              opacityFrom: 0.7,
+              opacityTo: 0.3
+            }
+          },
+          xaxis: {
+            type: 'datetime',
+            categories: timestamps,
+            labels: {
+              format: 'dd MMM'
+            }
+          },
+          yaxis: [
+            {
+              title: {
+                text: 'Temperature (°C)'
+              },
+              min: Math.min(...temperatures) - 5,
+              max: Math.max(...temperatures) + 5
+            },
+            {
+              opposite: true,
+              title: {
+                text: 'Humidity (%)'
+              },
+              min: Math.min(...humidities) - 5,
+              max: Math.max(...humidities) + 5
+            }
+          ],
+          tooltip: {
+            shared: true,
+            intersect: false,
+            x: {
+              format: 'dd MMM yyyy'
+            }
+          },
+          legend: {
+            position: 'top'
+          }
+        };
+
+        const chart = new ApexCharts(document.querySelector("#chart"), options);
+        chart.render();
+      })
+      .catch(error => console.error("Error fetching farm data:", error));
+  });
+</script>

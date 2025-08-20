@@ -1,0 +1,6 @@
+id,asset_id,company_id,location_id,farm_id,name,asset_type_id,description,installation_date,manufactured_date,commission_date,decommission_date,status,latitude,longitude,created_at,capacity,model_id,current_volume,diameter,height,material_id,content_id
+,SYS-ACE90F7A-F-00B0B-A-616B0,SYS-ACE90F7A,18,SYS-ACE90F7A-F-00B0B,Compressor 1,1,Gas compression system unit 1,5/22/2024,5/23/2023,6/1/2024,,active,5.689041791,0.035147475,45:23.0,15000,oil_tank001,3981,750,80,3,1
+,SYS-ACE90F7A-F-00B0B-A-616B1,SYS-ACE90F7A,18,SYS-ACE90F7A-F-00B0B,Compressor 2,1,Gas compression system unit 2,5/23/2024,5/24/2023,6/2/2024,,active,5.688902821,0.034782814,45:23.0,17000,oil_tank002,7878,850,80,2,1
+,SYS-ACE90F7A-F-00B0B-A-616B2,SYS-ACE90F7A,18,SYS-ACE90F7A-F-00B0B,Compressor 3,1,Gas compression system unit 3,5/24/2024,5/25/2023,6/3/2024,,active,5.688563203,0.034884885,45:23.0,18500,oil_tank003,12051,950,80,3,1
+,SYS-ACE90F7A-F-00B0B-A-616B3,SYS-ACE90F7A,18,SYS-ACE90F7A-F-00B0B,Compressor 4,1,Gas compression system unit 4,5/25/2024,5/26/2023,6/4/2024,,active,5.688702859,0.035165579,45:23.0,28000,oil_tank004,21932,1250,80,2,1
+,SYS-ACE90F7A-F-00B0B-A-616B4,SYS-ACE90F7A,18,SYS-ACE90F7A-F-00B0B,Compressor 5,1,Gas compression system unit 5,5/26/2024,5/27/2023,6/5/2024,,active,5.68980106,0.034205478,45:23.0,12570,oil_tank005,4076,450,80,3,1

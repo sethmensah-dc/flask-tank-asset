@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <title>ATR 360 | AIM - Login</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta content="A fully featured admin theme which can be used to build CRM, CMS, etc." name="description" />
+    <meta content="Coderthemes" name="author" />
+    <!-- App favicon -->
+    <link rel="shortcut icon" href="{{ url_for('static', filename='assets/images/aim_images/ATR_icon.ico') }}">
+
+    <!-- App css -->
+    <link href="{{ url_for('static', filename='assets/css/icons.min.css') }}" rel="stylesheet" type="text/css" />
+    <link href="{{ url_for('static', filename='assets/css/app.min.css') }}" rel="stylesheet" type="text/css" id="app-style"/>
+</head>
+
+<body class="authentication-bg pb-0" data-layout-config='{"darkMode":false}'>
+
+    <div class="auth-fluid">
+        <!--Auth fluid left content -->
+        <div class="auth-fluid-form-box" style="top: 0.5rem;margin-bottom: 1rem;left: 0.5rem; border-radius: 20px;">
+            <div class="align-items-center d-flex h-100">
+                <div class="card-body">
+
+                    <!-- Logo -->
+                    <div class="auth-brand align-items-center text-lg-start">
+                        <a href="{{ url_for('web.home') }}" class="logo-dark">
+                            <span><img src="{{ url_for('static', filename='assets/images/aim_images/ATR_logo.png') }}" alt="" height="40"></span>
+                        </a>
+                        <a href="{{ url_for('web.home') }}" class="logo-light">
+                            <span><img src="{{ url_for('static', filename='assets/images/aim_images/ATR_logo.png') }}" alt="" height="40"></span>
+                        </a>
+                    </div>
+
+                    <!-- title-->
+                    <h4 class="mt-0 text-center">Log In </h4>
+                    <p class="text-muted mb-4">Enter your user credentials to log into your company</p>
+
+                    <!-- form -->
+                    <form id="loginForm" action="{{ url_for('web.login') }}" method="POST">
+                        <div class="mb-3">
+                            <label for="emailaddress" class="form-label">Email address</label>
+                            <input class="form-control" type="email" id="emailaddress" name="email" required placeholder="Enter your email">
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input class="form-control" type="password" id="password" name="password" required placeholder="Enter your password">
+                        </div>
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" id="checkbox-signin">
+                                <label class="form-check-label" for="checkbox-signin">Remember me</label>
+                            </div>
+                        </div>
+                        <div class="mb-0 d-grid text-center">
+                            <button class="btn btn-primary" type="submit"><i class="mdi mdi-login"></i> Log In</button>
+                        </div>
+                    </form>
+                    <!-- end form-->
+
+
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            <div class="container mt-3">
+                                {% for category, message in messages %}
+                                    <div class="alert alert-{{ category }}" role="alert">
+                                        <i class="dripicons-wrong me-2"></i> {{ message }}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    {% endwith %}
+
+                    <!-- social-->
+                    <!-- <div class="text-center mt-4">
+                        <p class="text-muted font-16">Don't have an account? <a href="{{ url_for('web.register') }}" class="text-primary ms-1"><b>Sign Up</b></a></p>
+                    </div> -->
+                    <!-- end social-->
+
+                    <!-- Footer-->
+                    <footer class="footer footer-alt">
+                        <p class="text-muted"><a href="#" class="text-muted ms-1"><b>Forgot your password?</b></a></p>
+                        <p class="text-muted"><a href="{{ url_for('web.register') }}" class="text-muted ms-1"><b>Create Account</b></a></p>
+                    </footer>
+
+                </div> <!-- end .card-body -->
+            </div> <!-- end .align-items-center.d-flex.h-100-->
+        </div>
+        <!-- end auth-fluid-form-box-->
+
+        <!-- Auth fluid right content -->
+        <div class="auth-fluid-right text-center">
+            <div class="auth-user-testimonial">
+                <h1 class="mb-4">Welcome</h1>
+                <h2 class="mb-3">Transforming Asset Integrity with Digital Twin Intelligence</h2>
+                <p class="lead"><i class="mdi mdi-format-quote-open"></i> Optimize, Predict, Sustain . <i class="mdi mdi-format-quote-close"></i>
+                </p>
+                <p>
+                    - ATR 360 Asset Integrity Software.</br><a href="{{ url_for('web.home') }}" class="logo-light">
+                        <span><img src="{{ url_for('static', filename='assets/images/aim_images/ATR_logo.png') }}" alt="" height="40"></span>
+                    </a>
+                </p>
+            </div> <!-- end auth-user-testimonial-->
+        </div>
+        <!-- end Auth fluid right content -->
+    </div>
+    <!-- end auth-fluid-->
+
+    <!-- bundle -->
+    <script src="{{ url_for('static', filename='assets/js/vendor.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='assets/js/app.min.js') }}"></script>
+
+</body>
+
+</html>

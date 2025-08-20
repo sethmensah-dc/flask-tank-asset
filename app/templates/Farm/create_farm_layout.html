@@ -1,0 +1,335 @@
+{% extends "base.html"%}
+{% block LayoutAnotationPage %}
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f9f9f9;
+        }
+        #container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        #image-container {
+            position: relative;
+            border: 2px dashed #ccc;
+            min-height: 400px;
+            overflow: hidden;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        #uploaded-image {
+            max-width: 100%;
+            display: block;
+        }
+        #canvas-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+        .marker {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background-color: red;
+            border-radius: 50%;
+            cursor: move;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            transform: translate(-50%, -50%);
+            pointer-events: auto;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        .marker:hover {
+            background-color: darkred;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        button, input, select {
+            padding: 10px 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        button:hover, select:hover {
+            background: #4CAF50;
+            color: white;
+        }
+        .tool-btn {
+            padding: 10px 15px;
+            border: 1px solid #ccc;
+            background: #f0f0f0;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        .tool-btn.active {
+            background: #4CAF50;
+            color: white;
+        }
+        #marker-link-form {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px;
+            border: 1px solid #ccc;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            z-index: 100;
+            width: 350px;
+            border-radius: 8px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        #workorder-list {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .export-options {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .marker-type {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .marker-type label {
+            font-weight: bold;
+        }
+    </style>
+
+    <h1 style="text-align: center; color: #333;">Industrial Site Annotation Tool</h1>
+
+    <div class="controls">
+        <input type="file" id="image-upload" accept="image/*">
+        <div class="export-options">
+            <button id="save-svg-btn">Save as SVG (Interactive)</button>
+            <button id="save-pdf-btn" onclick="saveAsPDF()">Save as PDF (Clickable)</button>
+        </div>
+        <button id="save-data-btn">Save Project</button>
+        <button id="load-btn">Load Project</button>
+        <button id="clear-btn">Clear All</button>
+        
+        <div style="flex: 100%; height: 10px;"></div> <!-- Spacer -->
+        
+        <div class="marker-type">
+            <label for="marker-type">Marker Type:</label>
+            <select id="marker-type">
+                <option value="circle">Circle</option>
+                <option value="box">Box</option>
+                <option value="line">Line</option>
+            </select>
+        </div>
+    </div>
+    
+    <div id="image-container">
+        <p id="placeholder-text" style="text-align: center; color: #aaa;">Upload an image to get started</p>
+        <canvas id="canvas-overlay"></canvas>
+    </div>
+
+    <div id="marker-link-form">
+        <h3 style="text-align: center;">Link Marker to Asset</h3>
+        <div class="form-group">
+            <label for="workorder-list">Select Asset:</label>
+            <select id="workorder-list">
+                <option value="">-- Select an Asset --</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="marker-label">Marker Label:</label>
+            <input type="text" id="marker-label" placeholder="Optional custom label">
+        </div>
+        <div style="margin-top: 15px; text-align: right;">
+            <button id="save-link">Save</button>
+            <button id="cancel-link">Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        // Define workOrders as a global variable
+        let workOrders = [];
+        let markerType = 'circle'; // Default marker type
+
+        // Fetch farm data and populate workOrders
+        document.addEventListener("DOMContentLoaded", function () {
+            const farmId = sessionStorage.getItem("Farm_id"); // Retrieve the farm ID from session storage
+
+            // Fetch farm data from the API
+            fetch(`/farm/${farmId}/full_report`)
+                .then(response => response.json())
+                .then(data => {
+                    const farmData = data[0]; // Assuming the API returns an array with the first item as the farm data
+                    // console.log("Farm Data:", farmData);
+
+                    // Populate the global workOrders variable
+                    workOrders = farmData.assets.map(asset => ({
+                        id: asset.asset_id,
+                        title: asset.name || "Unnamed Asset",
+                        url: `https://project-viewer-bay.vercel.app/${asset.asset_id}?isAsset=true`
+                    }));
+
+                    // console.log("Assets (Work Orders):", workOrders);
+
+                    // Populate the Asset dropdown
+                    populateWorkOrderDropdown(workOrders);
+                })
+                .catch(error => {
+                    console.error("Error fetching farm data:", error);
+                });
+
+            // Handle marker type selection
+            document.getElementById('marker-type').addEventListener('change', function (e) {
+                markerType = e.target.value;
+                // console.log("Selected Marker Type:", markerType);
+            });
+
+            // Handle image upload
+            document.getElementById('image-upload').addEventListener('change', handleImageUpload);
+        });
+
+        // Populate Asset dropdown
+        function populateWorkOrderDropdown(workOrders) {
+            const workorderList = document.getElementById('workorder-list');
+            workorderList.innerHTML = '<option value="">-- Select an Asset --</option>';
+            workOrders.forEach(order => {
+                const option = document.createElement('option');
+                option.value = order.id;
+                option.textContent = order.title;
+                workorderList.appendChild(option);
+            });
+        }
+
+        // Marker functions
+        function placeMarker(e) {
+            const containerRect = imageContainer.getBoundingClientRect();
+            const x = e.clientX - containerRect.left;
+            const y = e.clientY - containerRect.top;
+
+            if (markerType === 'circle') {
+                createCircleMarker(x, y);
+            } else if (markerType === 'box') {
+                createBoxMarker(x, y);
+            } else if (markerType === 'line') {
+                createLineMarker(x, y);
+            }
+        }
+
+        function createCircleMarker(x, y) {
+            const marker = document.createElement('div');
+            marker.className = 'marker';
+            marker.style.left = `${x}px`;
+            marker.style.top = `${y}px`;
+            marker.textContent = markers.length + 1;
+
+            imageContainer.appendChild(marker);
+            markers.push({ x, y, type: 'circle' });
+        }
+
+        function createBoxMarker(x, y) {
+            const marker = document.createElement('div');
+            marker.className = 'marker';
+            marker.style.width = '50px';
+            marker.style.height = '50px';
+            marker.style.backgroundColor = 'blue';
+            marker.style.left = `${x}px`;
+            marker.style.top = `${y}px`;
+
+            imageContainer.appendChild(marker);
+            markers.push({ x, y, type: 'box' });
+        }
+
+        function createLineMarker(x, y) {
+            const line = document.createElement('div');
+            line.style.position = 'absolute';
+            line.style.width = '100px';
+            line.style.height = '2px';
+            line.style.backgroundColor = 'green';
+            line.style.left = `${x}px`;
+            line.style.top = `${y}px`;
+
+            imageContainer.appendChild(line);
+            markers.push({ x, y, type: 'line' });
+        }
+
+        function handleImageUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (event) {
+                console.log("File selected:", file);
+                console.log("Image source:", event.target.result);
+                placeholderText.style.display = 'none'; // Hide placeholder text
+
+                const img = document.createElement('img');
+                img.id = 'uploaded-image';
+                img.src = event.target.result;
+
+                img.onload = function () {
+                    console.log("Image loaded successfully.");
+                    // Rest of the code...
+                    // Clear previous image and markers
+                    imageContainer.innerHTML = '';
+                    markers = [];
+                    imageContainer.appendChild(img);
+                    imageContainer.appendChild(canvas);
+
+                    // Resize canvas to match image
+                    resizeCanvas();
+
+                    // Clear canvas
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                    // Add click event for marker placement
+                    img.addEventListener('click', placeMarker);
+                };
+
+                img.onerror = function () {
+                    console.error("Error loading the image.");
+                    alert("Failed to load the image. Please try again.");
+                };
+            };
+
+            reader.onerror = function () {
+                console.error("Error reading the file.");
+                alert("Failed to read the file. Please try again.");
+            };
+
+            reader.readAsDataURL(file);
+        }
+
+        function resizeCanvas() {
+            const img = document.getElementById('uploaded-image');
+            if (img) {
+                canvas.width = img.offsetWidth;
+                canvas.height = img.offsetHeight;
+            }
+        }
+    </script>
+{% endblock %}

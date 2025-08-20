@@ -1,0 +1,53 @@
+ <!-- Start Content-->
+ <div class="row  mt-3">
+                       
+                   
+    <div class="card d-none" id="Farms">
+           <div class="card-body">
+               <div class="d-flex justify-content-between align-items-center mb-2">
+                   <h4 class="header-title">Tank Farms</h4>
+                   <div class="page-title-right">
+                       <ul class="nav nav-pills bg-nav-pills nav-justified mb-3">
+                             </div>  </div>
+               <div class="row">
+                   <div class="col-xl-12 col-lg-12 order-lg-2 order-xl-1">
+                      
+                               <div class="table-responsive">
+                                   <!-- <table class="table table-centered table-nowrap table-hover mb-0"> -->
+                                       <input type="text" id="searchInput" class="form-control mb-3" placeholder="Search items...">
+
+                                       <table class="table table-centered w-100 dt-responsive nowrap" id="myTable">
+                                           <thead class="table-light">
+                                               <tr>
+                                                   <th onclick="sortTable(0)">🔽Name</th>
+                                                   <th onclick="sortTable(1)">🔽 Status</th>
+                                                   <th >Location</th>
+                                                   <th ></th>
+                                               </tr>
+                                           </thead>
+                                           <tbody id="assets-table-body"></tbody>
+                                       </table>
+                                       <div class="d-flex justify-content-between align-items-center">
+                                           <button id="prevBtn" class="btn btn-secondary">
+                                               <i class="fa fa-chevron-left"></i> Prev
+                                           </button>
+                                           <span id="pageInfo"></span>
+                                           <button id="nextBtn" class="btn btn-secondary">
+                                               Next <i class="fa fa-chevron-right"></i>
+                                           </button>
+
+                                           
+                                       
+                                      
+                               </div> <!-- end table-responsive-->
+                          
+                   </div> <!-- end col-->
+               </div> 
+             
+
+           </div>
+           
+              
+           </div>
+       </div>
+    </div>

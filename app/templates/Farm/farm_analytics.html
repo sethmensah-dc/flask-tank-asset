@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Oil Tank Farm Report</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto&family=Playfair+Display:wght@700&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <!-- Include ApexCharts Library -->
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+  <style>
+    body {
+      font-family: 'Roboto', sans-serif;
+      margin: 0;
+      background: #f4f7fa;
+    }
+
+    header {
+      background: #003366;
+      color: #fff;
+      padding: 30px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      max-height: 70px;
+    }
+
+    .report-title {
+      flex: 1;
+      text-align: center;
+      font-family: 'Playfair Display', serif;
+    }
+
+    .report-title h1 {
+      margin: 0;
+      font-size: 2.2em;
+      letter-spacing: 1px;
+    }
+
+    .report-date {
+      font-size: 0.95em;
+      margin-top: 8px;
+    }
+
+    .download-btn {
+      background: #fff;
+      color: #003366;
+      border: none;
+      padding: 10px 20px;
+      font-size: 16px;
+      margin: 20px;
+      cursor: pointer;
+      border-radius: 5px;
+      float: right;
+    }
+
+    .container {
+      padding: 30px;
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    .section {
+      margin-bottom: 40px;
+    }
+
+    .section h2 {
+      color: #003366;
+      margin-bottom: 15px;
+      border-bottom: 2px solid #003366;
+      padding-bottom: 5px;
+    }
+
+    .tank-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    .tank-card {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .tank-card h3 {
+      margin-top: 0;
+    }
+
+    .status {
+      font-weight: bold;
+    }
+
+    .status.full { color: green; }
+    .status.medium { color: orange; }
+    .status.low { color: red; }
+
+    canvas {
+      max-width: 100%;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 12px 16px;
+      border-bottom: 1px solid #ddd;
+      text-align: left;
+    }
+
+    th {
+      background: #003366;
+      color: white;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      background: #eee;
+      font-size: 0.9em;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+
+<!-- PDF content starts -->
+<input type="hidden" value="{{farm_id}}" id="farm_id">
+
+<div id="reportContent">
+  <header>
+    <img src="logo.png" alt="Company Logo" class="logo" />
+    <div class="report-title">
+      <h1>Oil Tank Farm Monitoring Report</h1>
+      <p class="report-date">Generated on: <span id="reportDate"></span></p>
+    </div>
+  </header>
+
+  <button class="download-btn" onclick="downloadPDF()">Download PDF</button>
+
+  <div class="container">
+    <div class="section">
+      <h2>Tank Status Overview</h2>
+      <div class="tank-grid" id="tankGrid"></div>
+    </div>
+
+    <div class="section">
+      <h2>Storage Level Chart</h2>
+      <canvas id="levelChart" height="100"></canvas>
+    </div>
+
+    <div class="section">
+      <h2>Asset Details</h2>
+      <table id="assetTable">
+        <thead>
+          <tr>
+            <th>Tank ID</th>
+            <th>Location</th>
+            <th>Material</th>
+            <th>Install Date</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="section">
+      <h2>Environmental Conditions</h2>
+      <table id="envTable">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Temperature (°C)</th>
+            <th>Humidity (%)</th>
+            <th>Wind Speed (km/h)</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer>
+    &copy; 2025 Oil Tank Farm Monitoring System
+  </footer>
+</div>
+<!-- PDF content ends -->
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+const farm_id=document.getElementById("farm_id").value;
+console.log(farm_id);
+
+
+  //use jquery to get data from the http://127.0.0.1:8000/farm/SYS-F3013583-F-25168/full_report
+  // and populate the tanks, assets, and environmental data arrays
+ $.ajax({
+     url: `/farm/${farm_id}/full_report`,// Replace this with your actual API endpoint
+    method: 'GET',
+    success: function (d) {
+      let tanks=[];
+      const  data =JSON.stringify(d);
+      const farmDetails=JSON.parse(data);
+      tanks=convertApiData((farmDetails));
+
+       console.log( tanks);
+      populateTanks(tanks[0]);
+      populateAssetTable();
+      populateEnvTable();
+      generateChart();
+    },
+    error: function (xhr, status, error) {
+        console.error(status + error + xhr);
+
+    }
+});   
+
+
+
+
+
+  const tank = [
+    { id: 'Tank A', capacity: 50000, current: 45000 },
+    { id: 'Tank B', capacity: 50000, current: 20000 },
+    { id: 'Tank C', capacity: 50000, current: 10000 },
+    { id: 'Tank D', capacity: 50000, current: 5000 }
+  ];
+
+  const assets = [
+    { id: 'Tank A', location: 'Zone 1', material: 'Steel', installDate: '2015-06-12' },
+    { id: 'Tank B', location: 'Zone 1', material: 'Steel', installDate: '2016-03-25' },
+    { id: 'Tank C', location: 'Zone 2', material: 'Composite', installDate: '2018-09-10' },
+    { id: 'Tank D', location: 'Zone 2', material: 'Aluminum', installDate: '2019-12-01' }
+  ];
+
+  const environmentalData = [
+    { time: '08:00 AM', temperature: 32, humidity: 45, wind: 10 },
+    { time: '12:00 PM', temperature: 35, humidity: 40, wind: 15 },
+    { time: '04:00 PM', temperature: 34, humidity: 42, wind: 12 }
+  ];
+
+  function getStatus(percentage) {
+    if (percentage > 70) return 'full';
+    if (percentage > 30) return 'medium';
+    return 'low';
+  }
+
+  function populateTanks(tanks_) {
+    console.log(tanks_)
+    const grid = document.getElementById('tankGrid');
+    tanks_.forEach(tank => {
+      const percentage = (tank.current / tank.capacity) * 100;
+      const status = getStatus(percentage);
+
+      const div = document.createElement('div');
+      div.className = 'tank-card';
+      div.innerHTML = `
+        <h3>${tank.id}</h3>
+        <p>Capacity: ${tank.capacity.toLocaleString()} L</p>
+        <p>Current Level: ${tank.current.toLocaleString()} L</p>
+        <p>Status: <span class="status ${status}">${status.toUpperCase()}</span></p>
+      `;
+      grid.appendChild(div);
+    });
+  }
+
+  function populateAssetTable(tanks) {
+    const tbody = document.querySelector('#assetTable tbody');
+    assets.forEach(asset => {
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td>${asset.id}</td>
+        <td>${asset.location}</td>
+        <td>${asset.material}</td>
+        <td>${asset.installDate}</td>
+      `;
+      tbody.appendChild(row);
+    });
+  }
+
+  function populateEnvTable(environmentalData) {
+    const tbody = document.querySelector('#envTable tbody');
+    environmentalData.forEach(data => {
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td>${data.time}</td>
+        <td>${data.temperature}</td>
+        <td>${data.humidity}</td>
+        <td>${data.wind}</td>
+      `;
+      tbody.appendChild(row);
+    });
+  }
+
+  function generateApexChart(tanks) {
+    const options = {
+      chart: {
+        type: 'bar',
+        height: 350
+      },
+      series: [{
+        name: 'Current Volume (L)',
+        data: tanks.map(t => t.current)
+      }],
+      xaxis: {
+        categories: tanks.map(t => t.id),
+        title: {
+          text: 'Tanks'
+        }
+      },
+      yaxis: {
+        title: {
+          text: 'Volume (L)'
+        },
+        max: 50000 // Assuming the maximum capacity is 50,000
+      },
+      title: {
+        text: 'Tank Volume Levels',
+        align: 'center'
+      },
+      colors: ['#2e86de', '#f39c12', '#e74c3c', '#95a5a6']
+    };
+
+    const chart = new ApexCharts(document.querySelector("#levelChart"), options);
+    chart.render();
+  }
+
+  // Replace the existing generateChart function with generateApexChart
+  function generateChart(tanks) {
+    generateApexChart(tanks);
+  }
+
+  function downloadPDF() {
+    const element = document.getElementById('reportContent');
+    const opt = {
+      margin: 0.3,
+      filename: 'oil_tank_farm_report.pdf',
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2 },
+      jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+    };
+    html2pdf().from(element).set(opt).save();
+  }
+
+  document.getElementById('reportDate').textContent = new Date().toLocaleString();
+  //populateTanks();
+ 
+
+  function convertApiData(apiData) {
+    const tanks = [];
+    const assets = [];
+    const output =[];
+   console.log(apiData);
+    // Loop through farms
+    apiData.forEach(farm => {
+      farm.assets.forEach((asset, index) => {
+        const assetId = asset.name || asset.asset_id || `Tank ${index + 1}`;
+        const capacity = asset.capacity || 50000;
+  
+        // Simulated current volume (optional — replace with real if available)
+        const current = Math.floor(Math.random() * capacity); // simulate
+  
+        // Tank data
+        tanks.push({
+          id: assetId,
+          capacity: capacity,
+          current: current
+        });
+       console.log(tanks);
+        // Asset data
+        assets.push({
+          id: assetId,
+          location: farm.location || 'Unknown',
+          material: asset.material || 'Unknown',
+          installDate: asset.installation_date || 'Unknown'
+        });
+
+      });
+    });
+   output.push(tanks,assets); 
+   return output;
+  }
+  
+</script>
+
+</body>
+</html>
+
+

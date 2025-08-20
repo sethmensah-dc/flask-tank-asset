@@ -1,0 +1,460 @@
+{%extends "base.html"%}
+        {%block content_farm_dashboard%}
+        <div class="content mt-3">
+                <!-- Topbar Start -->
+         {% include "Asset/Asset.html" %}
+         
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom"></script>
+                     <script>                                        
+                window.addEventListener('message', (e) => {
+                    if (e.origin !== 'https://project-viewer-bay.vercel.app') return;
+                    console.log("data from iframe:", e.data);
+                    if (e.data.action === 'goBack') {
+                        $('#modelViewerModal').modal('hide');
+                    }
+                });                                                    
+                function show3D(id, isAsset){
+                    $('#modelViewerModal').modal('show');
+                    console.log("which id is this:", id);
+                    document.getElementById('3d-viewer').src =`https://project-viewer-bay.vercel.app/{{farm_Id}}`;
+                    console.log("3d-viewer src:", document.getElementById('3d-viewer').src);
+                }
+            </script>  
+            <div class="modal fade" id="modelViewerModal" tabindex="-1" aria-labelledby="fullscreeexampleModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-fullscreen">
+                    <div class="modal-content">
+                        <!-- <div class="modal-header">
+                            <h5 class="modal-title" id="fullscreeexampleModalLabel">3D View</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div> -->
+                        <div class="modal-body" style="padding:0px; margin:0px;">
+                            <!-- dghjkhj -->
+                            <iframe id="3d-viewer" class="rounded-3" width="100%" height="100%" frameborder="0"></iframe>
+                            <!-- <iframe id="pdfViewer" src="{{ url_for('static', filename='assets/images/aim_images/Untitled2.pdf') }}#toolbar=0&zoom=100&view=FitH&navpanes=0&scrollbar=0&statusbar=0&messages=0&navpanes=0&zoom=100" style="display:block; width:100%; height:870px;"></iframe> -->
+            
+                        </div>
+                       
+                    </div>
+                </div>
+            </div>
+            
+              <input value="{{farm_Id}}" id="current_farm_id" hidden>     
+                    
+                    <div class="row">
+                        <div class="col-xxl-9">
+                            <div class="row">
+                                <div class="col-sm-6 col-xl-3 mb-1" style="padding-right:0.2rem" >
+                                    <div class="card mb-0 h-100 kpi-card">
+                                        <div class="card-body">
+                                            <div class="dropdown float-end">
+                                                <a href="#" class="dropdown-toggle arrow-none card-drop" data-bs-toggle="dropdown" aria-expanded="false">
+                                                    <i class="mdi mdi-dots-horizontal"></i>
+                                                </a>
+                                                <div class="dropdown-menu dropdown-menu-end">
+                                                    <!-- item-->
+                                                    <a href="javascript:void(0);" class="dropdown-item"><i class="mdi mdi-plus-circle me-1"></i> Add Asset</a>
+                                                    <!-- item-->
+                                                    <a h onclick="AddAsset('${farm.id}');" class="dropdown-item"><i class="mdi mdi-plus-circle me-1"></i> Import Assets</a>
+                                                    <a href="{{ url_for('web.create_farm_layout') }}" class="dropdown-item"><i class="mdi mdi-plus-circle me-1"></i> Add Farm Layout</a>
+                                                    <!-- item-->
+                                                    <a href="javascript:void(0);" class="dropdown-item"><i class="mdi mdi-square-edit-outline me-1"></i> Edit Terminal Data</a>
+                                                    <!-- item-->
+                                                    <!-- <hr class="dropdown-divider">
+                                                    <a href="javascript:void(0);" class="dropdown-item text-danger"><i class="mdi mdi-trash-can-outline me-1"></i> Detele</a> -->
+                                                </div>
+                                            </div>
+
+                                            
+                                            <h4 class="header-title" id="farm_name_" style="color: #161e53;">Terminal Name</h4>
+                                            <h4 class="header-title" id="farm_desc" style="color: #4d58a3b7;">Function</h4>
+                                           
+                                          
+                                            <div class="d-flex align-items-center mt-4">
+                                                <div class="flex-shrink-0">
+                                                    <!--h4 class="header-title" id="location_" style="color: #161e53;">Terminal Name</h4-->
+                                          
+                                                 </div>
+                                                <div class="flex-grow-1 ms-2"></div>
+                                                
+                                                
+                                              </div>
+
+                                              
+                                           
+
+                                        </div> <!-- end card-body -->
+                                        
+                                    </div> <!-- end card -->
+                                </div> <!-- end col -->
+
+                                <div class="col-sm-6 col-xl-3 mb-1" style="padding-right:0.2rem" >
+                                    <div class="card mb-0 h-100 kpi-card">
+                                        <div class="card-body">
+                                            <div class="row align-items-center">
+                                                <h5 style="color: #161e53;">Asset Summary</h5>
+                                                <div class="col-6">
+                                                    <h5 class="text-muted fw-normal mt-0 text-truncate" title="Schedulled" >Total Assets</h5>
+                                                    <h3 class="my-2 py-1" id="assetTotalCount_"></h3>
+                                                    
+                                                </div>
+
+                                                <div class="col-6">
+                                                    <h5 class="text-muted fw-normal mt-0 text-truncate" title="Schedulled" >Critical Assets</h5>
+                                                    <h3 class="my-2 py-1"  id="out_of_service_assets_count"></h3>
+                                                    
+                                                    
+
+                                                </div>
+                                                
+                                            </div> <!-- end row-->
+                                        </div> <!-- end card-body -->
+                                    </div> <!-- end card -->
+                                </div> <!-- end col -->
+
+                                <div class="col-sm-6 col-xl-3 mb-1" style="padding-right:0.2rem" >
+                                    <div class="card mb-0 h-100 kpi-card">
+                                        <div class="card-body">
+                                            <div class="row align-items-center">
+                                                <h5>Weather</h5>
+                                                <div class="col-6">
+                                                    <h5 class="text-muted fw-normal mt-0 text-truncate" title="Schedulled" >Avg. Temperature</h5>
+                                                    <h3 class="my-2 py-1"  id="scheduled">67°C</h3>
+                                                    
+                                                </div>
+
+                                                <div class="col-6">
+                                                    <h5 class="text-muted fw-normal mt-0 text-truncate" title="Schedulled" >Humidity</h5>
+                                                    <h3 class="my-2 py-1"  id="scheduled">102 PSI</h3>
+                                                    
+                                                </div>
+                                                
+                                            </div> <!-- end row-->
+                                        </div> <!-- end card-body -->
+                                    </div> <!-- end card -->
+                                </div> <!-- end col -->
+
+                                <div class="col-sm-6 col-xl-3 mb-1" style="padding-right:0.2rem" >
+                                    <div class="card mb-0 h-100 kpi-card">
+                                        <div class="card-body">
+                                            <div class="row align-items-center">
+                                                <h5>Work Orders Tasks</h5>
+                                                <div class="col-4">
+                                                    <h5 class="text-muted fw-normal mt-0 text-truncate" title="Schedulled" >Active</h5>
+                                                    <h3 class="my-2 py-1"  id="active_assets_count"></h3>
+                                                    
+                                                </div>
+
+                                                <div class="col-4">
+                                                    <h5 class="text-muted fw-normal mt-0 text-truncate" title="Schedulled" >Scheduled</h5>
+                                                    <h3 class="my-2 py-1"  id="scheduled_events_count"></h3>
+                                                    
+                                                </div>
+                                                <div class="col-4">
+                                                    <h5 class="text-muted fw-normal mt-0 text-truncate" title="Schedulled" >In Progress</h5>
+                                                    <h3 class="my-2 py-1"  id="maintenace_events_count"></h3>
+                                                    
+                                                </div>
+                                                
+                                            </div> <!-- end row-->
+                                        </div> <!-- end card-body -->
+                                    </div> <!-- end card -->
+                                </div> <!-- end col -->
+                            </div> <!-- end row -->
+
+                            <div class="row">
+                                <!-- <div class="col-xxl-3 col-md-4">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h4 class="header-title">Monthly Target</h4>
+
+                                            <div id="monthly-target" class="apex-charts mb-4 mt-4" data-colors="#0acf97,#727cf5"></div>
+
+                                            <div class="row">
+                                                <div class="col-6">
+                                                    <div class="text-center">
+                                                        <h5 class="">Target</h5>
+                                                        <p class="fw-semibold text-muted mb-0">
+                                                            <i class="mdi mdi-circle text-primary"></i> Projects
+                                                            
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6">
+                                                    <div class="text-center">
+                                                        <h5 class="">Done</h5>
+                                                        <p class="fw-semibold text-muted mb-0">
+                                                            <i class="mdi mdi-circle text-success"></i> Projects
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div> -->
+                                <div class="col-xxl-12 col-md-12">
+                                    <div class="card">
+                                        <div class="card-header d-flex justify-content-between align-items-center">
+                                            <h4 class="card-title">Farms/Terminals</h4>
+                                            <div>
+                                                <!-- Icons for switching views -->
+                                                <button id="btn-map-view" class="btn btn-outline-primary rounded-pill">Weather</button>
+                                                <button id="btn-pdf-view" class="btn btn-outline-secondary rounded-pill">Layout</button>
+                                                <button id="btn-table-view" class="btn btn-outline-success rounded-pill">Assets</button>
+                                                <button id="btn-level-view" class="btn btn-outline-danger rounded-pill">Content Level</button>
+                                                <!-- <button onclick="show3D('{{farmId}}', 'false');" class="btn btn-outline-danger rounded-pill">3D View</button> -->
+                                            </div>
+                                        </div>
+                                        <div class="card-body" data-simplebar style="max-height: 492px;">
+                                            <div id="map-view" style="display: block;">
+                                                {%  include "Farm/weather_trends.html" %}
+                                            </div>
+                                            
+                                            <div id="pdf-view" style="display: none;">
+                                                <iframe 
+                                                src="/static/uploads/farm_layouts/{{farm_Id}}.pdf#toolbar=0&zoom=100&view=FitH&navpanes=0&scrollbar=0&statusbar=0&messages=0&navpanes=0&zoom=100" 
+                                                width="100%" height="732px" frameborder="0" 
+                                                allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true"
+                                                style="border: none;">
+                                            </iframe>
+                                            </div>
+                                            
+                                            <div id="table-view" style="display: none;">
+                                                {%  include "Asset/assets-table.html" %}
+                                            </div>
+                                            <!-- <div id="3d-view" style="display: none;">
+                                                <iframe id="3d-viewer1" class="rounded-3" width="100%" heighfarm_layoutt="732px" frameborder="0"></iframe>
+                                            </div>    -->
+                                            <div id="level-view" class="chart-container" style="width: 100%; height: 400px;">
+                                                <canvas id="assetVolumeChart"></canvas>
+                                                
+                                            </div> 
+                                            
+                                        </div>
+                                        
+                                    </div>
+                                </div>
+                            </div>
+
+                            
+
+                        </div>
+                        <div class="col-xxl-3">
+                            <div class="card">
+                                <div class="card-body pb-0">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <h4 class="header-title mb-0">Alerts</h4>
+                                        <div>
+                                            <select class="form-select form-select-sm" aria-label=".form-select-sm example">
+                                                <option selected>Today</option>
+                                                <option value="1">Yesterday</option>
+                                                <option value="2">Tomorrow</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            
+                                <div class="card-body py-0" data-simplebar style="max-height: 292px;" id="alerts-container">
+                                    <!-- Existing alerts -->
+                                    <!-- <div class="border rounded p-2 mb-2">
+                                        <ul class="list-inline mb-2">
+                                            <li class="list-inline-item font-16 fw-semibold"><a href="javascript:void(0);" class="text-secondary">Landing Page Design</a></li>
+                                            <li class="list-inline-item text-muted"><i class="mdi mdi-circle-small"></i></li>
+                                            <li class="list-inline-item font-13 fw-semibold text-muted">2 Hrs ago</li>
+                                        </ul>
+                                        <p class="text-muted mb-0">Create a new landing page (Saas Product)</p>
+                                        <p class="text-muted mb-0"><i class="mdi mdi-account-group me-1"></i> <b>5</b> People</p>
+                                    </div> -->
+                                    <!-- Dynamic alerts will be added here -->
+                                </div>
+                            </div>
+                            
+                            <script>
+                                // List of assets for the current farm
+                                const assets = ["Asset A", "Asset B", "Asset C", "Asset D"];
+                            
+                                // Function to generate a random alert
+                                function generateAlert() {
+                                    const randomAsset = assets[Math.floor(Math.random() * assets.length)];
+                                    const alertContainer = document.getElementById("alerts-container");
+                            
+                                    // Create a new alert element
+                                    const alertElement = document.createElement("div");
+                                    alertElement.className = "border rounded p-2 mb-2";
+                                    alertElement.innerHTML = `
+                                        <ul class="list-inline mb-2">
+                                            <li class="list-inline-item font-16 fw-semibold text-danger">Inspection Due</li>
+                                            <li class="list-inline-item text-muted"><i class="mdi mdi-circle-small"></i></li>
+                                            <li class="list-inline-item font-13 fw-semibold text-muted">Just Now</li>
+                                        </ul>
+                                        <p class="text-muted mb-0">Inspection due for <b>${randomAsset}</b> in the current farm.</p>
+                                        <button class="btn btn-sm btn-primary mt-2" onclick="investigateAlert('${randomAsset}')">Investigate</button>
+                                    `;
+                            
+                                    // Add the alert to the top of the container
+                                    alertContainer.prepend(alertElement);
+                                }
+                            
+                                // Function to handle the "Investigate" button click
+                                function investigateAlert(asset) {
+                                    alert(`Investigating alert for ${asset}`);
+                                    // Add logic to navigate to the asset's details page or perform other actions
+                                }
+                            
+                                // Set an interval to generate alerts every 2 minutes
+                                setInterval(generateAlert, 150 * 600 * 1000);
+                            
+                                // Generate the first alert immediately
+                                generateAlert();
+                            </script>
+                            <div class="card">
+                                <div class="card-body" data-simplebar style="max-height: 292px">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <h4 class="header-title">Quick Access</h4>
+                                        <div class="dropdown">
+                                            <a href="#" class="dropdown-toggle arrow-none card-drop p-0" data-bs-toggle="dropdown" aria-expanded="false">
+                                                <i class="mdi mdi-dots-vertical"></i>
+                                            </a>
+                                            <div class="dropdown-menu dropdown-menu-end">
+                                                <a href="{{'web.preview_svg'}}" class="dropdown-item">SVG View</a>
+                                                <a href="javascript:void(0);" class="dropdown-item">Export Report</a>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="alert alert-warning mt-2" role="alert" style="position: relative; z-index: 1;">
+                                        <i class="uil-folder-heart me-1 h4 align-middle"></i> <b>38</b> Total Open Work Orders
+                                    </div>
+
+                                    <div class="d-flex align-items-center border border-light rounded p-2 mb-2">
+                                        <div class="flex-shrink-0 me-2">
+                                            <i class="mdi mdi-chart-bar widget-icon rounded-circle"></i>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <a href="{{url_for('web.farm_analytics',farm_Id=farm_Id)}}"><h5 class="fw-semibold my-0">Analytics</h5></a>
+                                            <p class="mb-0">Terminal KPI metrics</p>
+                                        </div>
+                                        <a href="{{url_for('web.farm_analytics',farm_Id=farm_Id)}}" class="text-muted" title="Detailed analytics with graphs"><i class="mdi mdi-information-outline h4  my-0"></i></a>
+                                    </div>
+                                    
+                                    <div class="d-flex align-items-center border border-light rounded p-2 mb-2">
+                                        <div class="flex-shrink-0 me-2">
+                                            <i class="mdi mdi-progress-pencil widget-icon rounded-circle bg-warning-lighten text-warning"></i>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <h5 class="fw-semibold my-0">Work Orders</h5>
+                                            <p class="mb-0">16 Ongoing tasks</p>
+                                        </div>
+                                        <a href="javasript:void(0)" class="text-muted" data-bs-toggle="tooltip" data-bs-placement="top" title="Info"><i class="mdi mdi-information-outline h4  my-0"></i></a>
+                                    </div>
+
+                                    <div class="d-flex align-items-center border border-light rounded p-2 mb-2">
+                                        <div class="flex-shrink-0 me-2">
+                                            <i class="mdi mdi-rotate-3d widget-icon rounded-circle bg-success-lighten text-success"></i>
+                                        </div>
+                                        <div class="flex-grow-1" onclick="show3D('{{farmId}}', 'false');">
+                                            <h5 class="fw-semibold my-0">3D View</h5>
+                                            <p class="mb-0">Interactive 3D viewer</p>
+                                        </div>
+                                        <a href="/" class="text-muted" data-bs-toggle="tooltip" data-bs-placement="top" title="Info"><i class="mdi mdi-information-outline h4  my-0"></i></a>
+                                    </div>
+
+                                    <div class="d-flex align-items-center border border-light rounded p-2">
+                                        <div class="flex-shrink-0 me-2">
+                                            <i class="mdi mdi-chat-alert-outline widget-icon rounded-circle bg-danger-lighten text-danger"></i>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <h5 class="fw-semibold my-0">Alerts</h5>
+                                            <p class="mb-0">20</p>
+                                        </div>
+                                        <a href="{{ url_for('web.assetpage')}}" class="text-muted" data-bs-toggle="tooltip" data-bs-placement="top" title="Info"><i class="mdi mdi-information-outline h4  my-0"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                           
+                            <!-- <div class="card">
+                                <div class="card-body">
+                                    <h4 class="fw-semibold mt-0 mb-3">On Time Completed Rate <span class="badge bg-primary-lighten text-primary fw ms-sm-1"><i class="mdi mdi-trending-up me-1"></i>59%</span></h4>
+                                    <h5 class="float-end mt-0">65%</h5>
+                                    <h5 class="fw-normal mt-0">Completed Projects</h5>
+                                    <div class="progress" style="height: 3px;">
+                                        <div class="progress-bar" role="progressbar" style="width: 65%" aria-valuenow="65" aria-valuemin="0" aria-valuemax="100"></div>
+                                    </div>
+                                </div>
+                            </div> -->
+                        </div>
+                    </div>
+
+                    
+
+                    
+                </div> <!-- container -->
+            </div> <!-- content -->
+        </div> <!-- content-page -->
+
+       <!-- 3D modal -->
+<div class="modal fade" id="modelViewerModal" tabindex="-1" aria-labelledby="fullscreeexampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen">
+        <div class="modal-content">
+            <!-- <div class="modal-header">
+                <h5 class="modal-title" id="fullscreeexampleModalLabel">3D View</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div> -->
+            <div class="modal-body">
+                <!-- dghjkhj -->
+                <iframe id="3d-viewer" class="rounded-3" width="100%" height="732px" frameborder="0"></iframe>
+                <!-- <iframe id="pdfViewer" src="{{ url_for('static', filename='assets/images/aim_images/Untitled2.pdf') }}#toolbar=0&zoom=100&view=FitH&navpanes=0&scrollbar=0&statusbar=0&messages=0&navpanes=0&zoom=100" style="display:block; width:100%; height:870px;"></iframe> -->
+
+            </div>
+           
+        </div>
+    </div>
+</div>
+
+       
+       
+      <script>chart.render();</script>
+        <!-- bundle -->
+        <script src="{{ url_for('static', filename='assets/js/vendor.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='assets/js/app.min.js') }}"></script>
+
+        <!-- third party js -->
+        <script src="{{ url_for('static', filename='assets/js/vendor/apexcharts.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='assets/js/vendor/jquery-jvectormap-1.2.2.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='assets/js/vendor/jquery-jvectormap-world-mill-en.js') }}"></script>
+       <!--script src="{{ url_for('static', filename='assets/js/getTanks.js') }}"></script>
+        third party js ends -->
+        <!-- <script src="{{ url_for('static', filename='assets/js/farm_dashboard.js') }}"></script> -->
+        <script src="{{ url_for('static', filename='assets/js/getFarms.js') }}"></script>
+        <!-- <script src="{{ url_for('static', filename='assets/js/Asset.js') }}"></script> -->
+        <!-- demo app -->
+        <script src="{{ url_for('static', filename='assets/js/pages/demo.dashboard.js') }}"></script>
+      
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                const views = {
+                    "map-view": document.getElementById("map-view"),
+                    "pdf-view": document.getElementById("pdf-view"),
+                    "table-view": document.getElementById("table-view"),
+                    "3d-view": document.getElementById("3d-viewer")
+                };
+        
+                function showView(viewToShow) {
+                    for (const view in views) {
+                        views[view].style.display = (view === viewToShow) ? "block" : "none";
+                        // chart.render();
+                    }
+                }
+        
+                document.getElementById("btn-map-view").addEventListener("click", () => showView("map-view"));
+                document.getElementById("btn-pdf-view").addEventListener("click", () => showView("pdf-view"));
+                document.getElementById("btn-table-view").addEventListener("click", () => showView("table-view"));
+                document.getElementById("btn-level-view").addEventListener("click", () => showView("level-view"));
+                document.getElementById("btn-3d-view").addEventListener("click", () => showView("3d-view"));
+            });
+        </script>
+<!-- <script> render.chart() </script> -->
+      
+  {%endblock%}
+

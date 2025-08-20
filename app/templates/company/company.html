@@ -1,0 +1,32 @@
+<div class="modal fade show" id="EditCompany" data-bs-backdrop="static" tabindex="-1" aria-labelledby="modalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalLabel">Add Farm</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="fileInput" class="form-label">Upload Company Image<i>(jpg,jpeg)</i></label>
+                    <input class="form-control" type="file" id="fileInput">
+                 </div><hr style="color:#0056b3;">
+                <form method="POST" action="{{ '/register-farm' }}" enctype="multipart/form-data" id="farmForm">
+                    <div class="row">
+                        <div class="col-4">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">New Company Name</label>
+                        <input type="text" class="form-control" id="farm_name" name="farm_name" required>
+                        <input type="text"  id="company__id" name="company__id" value="" class="d-none" >
+               
+                    </div>
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="3" required></textarea>
+                    </div>
+                   
+                   
+                </div> 
+            </div>
+        </div>
+    </div>
+</div>

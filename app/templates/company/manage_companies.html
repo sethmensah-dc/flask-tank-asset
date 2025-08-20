@@ -1,0 +1,339 @@
+{%extends "base.html"%}
+        {% block EditCompanyPage%}
+        <!-- {% include 'company/editcompanyform.html' %} -->
+       
+        <div class="content mt-3">
+                <!-- Topbar Start -->
+         
+                         
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <!-- <div class="row mb-2">
+                                    <div class="col-sm-5">
+                                        <a href="javascript:void(0);" class="btn btn-danger mb-2"><i class="mdi mdi-plus-circle me-2"></i> Add Company</a>
+                                    </div>
+                                    <div class="col-sm-7">
+                                        <div class="text-sm-end">
+                                            <button type="button" class="btn btn-success mb-2 me-1"><i class="mdi mdi-cog-outline"></i></button>
+                                            <button type="button" class="btn btn-light mb-2 me-1">Import</button>
+                                            <button type="button" class="btn btn-light mb-2">Export</button>
+                                        </div>
+                                    </div>
+                                </div> -->
+        
+                                <div class="table-responsive">
+                                    <table class="table table-centered w-100 dt-responsive nowrap" id="products-datatable">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th class="all" style="width: 20px;">
+                                                    <div class="form-check">
+                                                        <input type="checkbox" class="form-check-input" id="customCheck1">
+                                                        <label class="form-check-label" for="customCheck1">&nbsp;</label>
+                                                    </div>
+                                                </th>
+                                                <th>Logo</th>
+                                                <th>Company ID</th>
+                                                <th>Name</th>
+                                                <th>Industry</th>
+                                                <th>Date Created</th>
+                                                <th>Status</th>
+                                                <th style="width: 85px;">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for company in companies %}
+                                            <tr>
+                                                <td>
+                                                    <div class="form-check">
+                                                        <input type="checkbox" class="form-check-input" id="customCheck2">
+                                                        <label class="form-check-label" for="customCheck2">&nbsp;</label>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    {% if company.logo %}
+                                                    <img src="{{ url_for('static', filename=company.logo) }}" alt="company logo" title="company logo" class="rounded me-3" height="48" />
+                                                    {% else %}
+                                                    <span>No Logo</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    {{ company.companyid }}
+                                                <td>
+                                                    {{ company.name }}
+                                                </td>
+                                                <td>
+                                                    {{ company.industry }}
+                                                </td>
+                                                <td>
+                                                    {{ company.created_at }}
+                                                </td>
+            
+                                                
+                                                <td>
+                                                    <span class="badge bg-success">Active</span>
+                                                </td>
+            
+                                                <td class="table-action">
+                                                    <form method="GET" action="{{ url_for('web.manage_companies') }}">
+                                                        <input type="hidden" name="edit_company_id" value="{{ company.company_id }}">
+                                                        <button type="submit" class="btn btn-link p-0">
+                                                            <i class="mdi mdi-square-edit-outline"></i>
+                                                        </button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                            
+                                           
+                                            
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div> <!-- end card-body-->
+                        </div> <!-- end card-->
+                    </div> <!-- end col -->
+                </div>
+                    <!-- end row -->
+
+                    <!--div class="row">
+                        <div class="col-xl-12 col-lg-12 order-lg-2 order-xl-1">
+                            <div class="card-h-90">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <h4 class="header-title">Tank Farm Layout</h4>
+                                    </div>
+                                    <div class="mb-1 mt-1">
+                                        <iframe id="pdfViewer" src="{{ url_for('static', filename='assets/images/aim_docs/Asset_docs/site_layout.pdf') }}#toolbar=0&zoom=100&view=FitH&navpanes=0&scrollbar=0&statusbar=0&messages=0&navpanes=0&zoom=100" style="display:block; width:100%; height:870px;"></iframe>
+                                    </div>
+                                </div> end card-body
+                            </div> end card
+                           
+                        </div> end col
+                    </div>  end row -->
+                </div> <!-- container -->
+            </div> <!-- content -->
+        </div> <!-- content-page -->
+
+       
+
+        <!-- Right Sidebar -->
+        <div class="end-bar">
+            <div class="rightbar-title">
+                <a href="javascript:void(0);" class="end-bar-toggle float-end">
+                    <i class="dripicons-cross noti-icon"></i>
+                </a>
+                <h5 class="m-0">Settings</h5>
+            </div>
+
+            <div class="rightbar-content h-100" data-simplebar>
+
+                <div class="p-3">
+                    <div class="alert alert-warning" role="alert">
+                        <strong>Customize </strong> the overall color scheme, sidebar menu, etc.
+                    </div>
+
+                    <!-- Settings -->
+                    <h5 class="mt-3">Color Scheme</h5>
+                    <hr class="mt-1" />
+
+                    <div class="form-check form-switch mb-1">
+                        <input class="form-check-input" type="checkbox" name="color-scheme-mode" value="light" id="light-mode-check" checked>
+                        <label class="form-check-label" for="light-mode-check">Light Mode</label>
+                    </div>
+
+                    <div class="form-check form-switch mb-1">
+                        <input class="form-check-input" type="checkbox" name="color-scheme-mode" value="dark" id="dark-mode-check">
+                        <label class="form-check-label" for="dark-mode-check">Dark Mode</label>
+                    </div>
+       
+
+                    <!-- Width -->
+                    <h5 class="mt-4">Width</h5>
+                    <hr class="mt-1" />
+                    <div class="form-check form-switch mb-1">
+                        <input class="form-check-input" type="checkbox" name="width" value="fluid" id="fluid-check" checked>
+                        <label class="form-check-label" for="fluid-check">Fluid</label>
+                    </div>
+
+                    <div class="form-check form-switch mb-1">
+                        <input class="form-check-input" type="checkbox" name="width" value="boxed" id="boxed-check">
+                        <label class="form-check-label" for="boxed-check">Boxed</label>
+                    </div>
+        
+
+                    <!-- Left Sidebar-->
+                    <h5 class="mt-4">Left Sidebar</h5>
+                    <hr class="mt-1" />
+                    <div class="form-check form-switch mb-1">
+                        <input class="form-check-input" type="checkbox" name="theme" value="default" id="default-check">
+                        <label class="form-check-label" for="default-check">Default</label>
+                    </div>
+
+                    <div class="form-check form-switch mb-1">
+                        <input class="form-check-input" type="checkbox" name="theme" value="light" id="light-check" checked>
+                        <label class="form-check-label" for="light-check">Light</label>
+                    </div>
+
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" name="theme" value="dark" id="dark-check">
+                        <label class="form-check-label" for="dark-check">Dark</label>
+                    </div>
+
+                    <div class="form-check form-switch mb-1">
+                        <input class="form-check-input" type="checkbox" name="compact" value="fixed" id="fixed-check" checked>
+                        <label class="form-check-label" for="fixed-check">Fixed</label>
+                    </div>
+
+                    <div class="form-check form-switch mb-1">
+                        <input class="form-check-input" type="checkbox" name="compact" value="condensed" id="condensed-check">
+                        <label class="form-check-label" for="condensed-check">Condensed</label>
+                    </div>
+
+                    <div class="form-check form-switch mb-1">
+                        <input class="form-check-input" type="checkbox" name="compact" value="scrollable" id="scrollable-check">
+                        <label class="form-check-label" for="scrollable-check">Scrollable</label>
+                    </div>
+
+                    <div class="d-grid mt-4">
+                        <button class="btn btn-primary" id="resetBtn">Reset to Default</button>
+            
+                        <a href="https://themes.getbootstrap.com/product/hyper-responsive-admin-dashboard-template/"
+                            class="btn btn-danger mt-3" target="_blank"><i class="mdi mdi-basket me-1"></i> Purchase Now</a>
+                    </div>
+                </div> <!-- end padding-->
+
+            </div>
+        </div>
+
+
+        
+<div class="modal fade show" id="editCompanyModal" data-bs-backdrop="static" tabindex="-1" aria-labelledby="modalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-header">
+            <h5 class="modal-title" id="modalLabel">Edit Company</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-content p-3">
+            <form id="editCompanyForm" method="POST" enctype="multipart/form-data" action="{{ url_for('web.update_company') }}">
+                <input type="hidden" id="editCompanyId" name="company_id" value="{{ edit_company.company_id if edit_company else '' }}">
+                <div class="mb-3">
+                    <label for="editCompanyName" class="form-label">Company Name</label>
+                    <input type="text" class="form-control" id="editCompanyName" name="name" value="{{ edit_company.name if edit_company else '' }}" required>
+                </div>
+                <div class="mb-3">
+                    <label for="editCompanyIndustry" class="form-label">Industry</label>
+                    <input type="text" class="form-control" id="editCompanyIndustry" name="industry" value="{{ edit_company.industry if edit_company else '' }}" required>
+                </div>
+                <div class="mb-3">
+                    <label for="editCompanyLogo" class="form-label">Company Logo</label>
+                    <input type="file" class="form-control" id="editCompanyLogo" name="logo" accept="image/*">
+                    {% if edit_company and edit_company.logo %}
+                    <img src="{{ url_for('static', filename=edit_company.logo) }}" alt="Current Logo" class="mt-2" height="48">
+                    {% endif %}
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% if edit_company %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const modal = new bootstrap.Modal(document.getElementById('editCompanyModal'));
+        modal.show();
+    });
+</script>
+{% endif %}
+
+        <div class="rightbar-overlay"></div>
+        <!-- /End-bar -->
+
+        <!-- bundle -->
+        <script src="{{ url_for('static', filename='assets/js/vendor.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='assets/js/app.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='assets/js/vendor/bootstrap.bundle.min.js') }}"></script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+        <!-- third party js -->
+        <script src="{{ url_for('static', filename='assets/js/vendor/apexcharts.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='assets/js/vendor/jquery-jvectormap-1.2.2.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='assets/js/vendor/jquery-jvectormap-world-mill-en.js') }}"></script>
+       <!--script src="{{ url_for('static', filename='assets/js/getTanks.js') }}"></script>
+        third party js ends -->
+        <script src="{{ url_for('static', filename='assets/js/getFarms.js') }}"></script>
+    
+        <!-- demo app -->
+        <script src="{{ url_for('static', filename='assets/js/pages/demo.dashboard.js') }}"></script>
+        <!-- end demo js-->
+        <!-- <script>
+            document.addEventListener("DOMContentLoaded", function() {
+                fetch('/api/growth/metrics?period=month')
+                    .then(response => response.json())
+                    .then(data => {
+                        document.getElementById('company-count').innerText = data.totals.companies;
+                        document.getElementById('company-growth').innerText = `${data.new_percentage.companies}%`;
+
+                        document.getElementById('tank-count').innerText = data.totals.tanks;
+                        document.getElementById('tank-growth').innerText = `${data.new_percentage.tanks}%`;
+
+                        document.getElementById('asset-count').innerText = data.totals.assets;
+                        document.getElementById('asset-growth').innerText = `${data.new_percentage.assets}%`;
+                    })
+                    .catch(error => console.error('Error fetching growth metrics:', error));
+
+                fetch('/api/tanks/top')
+                    .then(response => response.json())
+                    .then(data => {
+                        const topTankFarmsContainer = document.getElementById('top-tank-farms');
+                        topTankFarmsContainer.innerHTML = ''; // Clear existing content
+
+                        data.forEach(tank => {
+                            const tankFarmElement = document.createElement('div');
+                            tankFarmElement.innerHTML = `
+                                <h5 class="mb-1 mt-0 fw-normal">${tank.name}</h5>
+                                <div class="progress-w-percent">
+                                    <span class="progress-value fw-bold">${tank.activeAssetCount} Assets</span>
+                                    <div class="progress progress-sm">
+                                        <div class="progress-bar" role="progressbar" style="width: 50" aria-valuenow="${tank.activeAssetCount}" aria-valuemin="0" aria-valuemax="100" title="${tank.activeAssetCount} Active Assets"></div>
+                                    </div>
+                                </div>
+                            `;
+                            topTankFarmsContainer.appendChild(tankFarmElement);
+                        });
+                    })
+                    .catch(error => console.error('Error fetching top tank farms:', error));
+            });
+        </script> -->
+      
+        <script src="{{ url_for('static', filename='assets/js/sort.js') }}"></script>
+        <script src="{{ url_for('static', filename='assets/js/Asset.js') }}"></script>
+        <script>
+    function openEditCompanyModal(company) {
+        // Populate the modal fields with the current company data
+        document.getElementById('editCompanyId').value = company.company_id;
+        document.getElementById('editCompanyName').value = company.name;
+        document.getElementById('editCompanyIndustry').value = company.industry;
+
+        // Show the modal
+        const modal = document.getElementById('editCompanyModal');
+        modal.classList.add('show');
+        modal.style.display = 'block';
+        modal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeEditCompanyModal() {
+        // Hide the modal
+        const modal = document.getElementById('editCompanyModal');
+        modal.classList.remove('show');
+        modal.style.display = 'none';
+        modal.setAttribute('aria-hidden', 'true');
+    }
+</script>
+  {%endblock%}
+

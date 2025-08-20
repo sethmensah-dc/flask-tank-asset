@@ -1,0 +1,92 @@
+
+<div id="farm-events"></div>
+<script>
+    const farmId = sessionStorage.getItem("Farm_id");
+async function fetchFarmEvents(farmId) {
+    try {
+        // Fetch the full report for the farm
+        const response = await fetch(`/farm/${farmId}/full_report`);
+        if (!response.ok) {
+            throw new Error(`Failed to fetch farm data: ${response.statusText}`);
+        }
+
+        const farmData = await response.json();
+
+        // Check if farm data exists
+        if (!farmData || farmData.length === 0) {
+            console.error("No farm data found.");
+            document.getElementById("farm-events").innerText = "No events available.";
+            return;
+        }
+
+        // Extract assets and events
+        const assets = farmData[0].assets || [];
+        const allEvents = [];
+
+        // Iterate through assets to get their events
+        assets.forEach(asset => {
+            const assetEvents = asset.events || [];
+            allEvents.push(...assetEvents); // Add asset events to the global list
+
+            // Assign asset details and events to HTML elements
+            const assetElement = document.getElementById(`asset-${asset.asset_id}`);
+            if (assetElement) {
+                assetElement.innerHTML = `
+                    <h3>${asset.name || "Unnamed Asset"}</h3>
+                    <p>Type: ${asset.type || "N/A"}</p>
+                    <p>Capacity: ${asset.capacity || "N/A"}</p>
+                    <p>Current Volume: ${asset.current_volume || "N/A"}</p>
+                    <h4>Events:</h4>
+                    <ul>
+                        ${assetEvents.length > 0
+                            ? assetEvents.map(event => `
+                                <li>
+                                    <strong>${event.title || "Untitled Event"}</strong><br>
+                                    Type: ${event.type || "N/A"}<br>
+                                    Status: ${event.status || "N/A"}<br>
+                                    Start Date: ${event.start_date || "N/A"}<br>
+                                    End Date: ${event.end_date || "N/A"}<br>
+                                    Performed By: ${event.performed_by || "N/A"}<br>
+                                    Cost: ${event.cost || "N/A"}
+                                </li>
+                            `).join("")
+                            : "<li>No events available for this asset.</li>"
+                        }
+                    </ul>
+                `;
+            }
+        });
+
+        // Assign all events in the farm to the "farm-events" element
+        const farmEventsElement = document.getElementById("farm-events");
+        if (farmEventsElement) {
+            farmEventsElement.innerHTML = `
+                <h3>All Events in Farm</h3>
+                <ul>
+                    ${allEvents.length > 0
+                        ? allEvents.map(event => `
+                            <li>
+                                <strong>${event.title || "Untitled Event"}</strong><br>
+                                Type: ${event.type || "N/A"}<br>
+                                Status: ${event.status || "N/A"}<br>
+                                Start Date: ${event.start_date || "N/A"}<br>
+                                End Date: ${event.end_date || "N/A"}<br>
+                                Performed By: ${event.performed_by || "N/A"}<br>
+                                Cost: ${event.cost || "N/A"}
+                            </li>
+                        `).join("")
+                        : "<li>No events available in this farm.</li>"
+                    }
+                </ul>
+            `;
+        }
+    } catch (error) {
+        console.error("Error fetching farm events:", error);
+        document.getElementById("farm-events").innerText = "Failed to load events.";
+    }
+}
+
+// Example usage: Call the function with the current farm ID
+const currentFarmId = "your-farm-id"; // Replace with the actual farm ID
+fetchFarmEvents(currentFarmId);
+</script>

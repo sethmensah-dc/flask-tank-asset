@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <title>ATR 360 | AIM</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta content="A fully featured admin theme which can be used to build CRM, CMS, etc." name="description" />
+    <meta content="Coderthemes" name="author" />
+    <!-- App favicon -->
+    <link rel="shortcut icon" href="{{ url_for('static', filename='assets/images/aim_images/ATR_icon.ico') }}">
+
+    <!-- App css -->
+    <link href="{{ url_for('static', filename='assets/css/icons.min.css') }}" rel="stylesheet" type="text/css" />
+    <link href="{{ url_for('static', filename='assets/css/app.min.css') }}" rel="stylesheet" type="text/css" id="app-style" />
+    <!-- <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet"> -->
+</head>
+
+<body class="authentication-bg pb-0" data-layout-config='{"darkMode":false}'>
+
+    <div class="auth-fluid">
+        <div class="auth-fluid-form-box" style="top: 0.5rem;margin-bottom: 1rem;left: 0.5rem; border-radius: 20px;">
+            <div class="align-items-center d-flex h-100">
+                <div class="card-body">
+
+                    <!-- Logo -->
+                    <div class="auth-brand text-center text-lg-start">
+                        <a href="{{ url_for('web.home') }}" class="logo-dark">
+                            <span><img src="{{ url_for('static', filename='assets/images/aim_images/ATR_logo.png') }}" alt="" height="40"></span>
+                        </a>
+                        <a href="{{ url_for('web.home') }}" class="logo-light">
+                            <span><img src="{{ url_for('static', filename='assets/images/aim_images/ATR_logo.png') }}" alt="" height="40"></span>
+                        </a>
+                    </div>
+
+                    <!-- title-->
+                    
+
+                    <!-- form -->
+                    <form id="registerForm" method="POST" action="{{ url_for('web.register') }}" enctype="multipart/form-data">
+                        <!-- Step 1 -->
+                        <div id="firstStep">
+                            <h4 class="mt-0">Sign Up</h4>
+                            <div class="mb-3">
+                                <label for="first_name" class="form-label">First Name</label>
+                                <input class="form-control" type="text" id="first_name" name="first_name" placeholder="Enter your first name" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="last_name" class="form-label">Last Name</label>
+                                <input class="form-control" type="text" id="last_name" name="last_name" placeholder="Enter your last name" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email</label>
+                                <input class="form-control" type="email" id="email" name="email" placeholder="Enter your email" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="username" class="form-label">Username</label>
+                                <input class="form-control" type="text" id="username" name="username" placeholder="Enter your username" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="password" class="form-label">Password</label>
+                                <input class="form-control" type="password" id="password" name="password" placeholder="Enter your password" required>
+                            </div>
+                            <div class="mb-0 d-grid text-center">
+                                <button class="btn btn-primary rounded-pill" type="button" onclick="showSecondStep()"><i class="mdi mdi-arrow-right-thin"></i> Next</button>
+                            </div>
+                        </div>
+
+                        <!-- Step 2 -->
+                        <div class="mt-4" id="secondStep" style="display: none;">
+                            <div class="mb-3">
+                                <label for="phone" class="form-label">Phone</label>
+                                <input class="form-control" type="tel" id="phone" name="phone" placeholder="Enter your phone number" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="job_title" class="form-label">Job Title</label>
+                                <input class="form-control" type="text" id="job_title" name="job_title" placeholder="Enter your job title" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="company" class="form-label">Company</label>
+                                <select class="form-control" id="company" name="company" required>
+                                    <option value="" disabled selected>Select your company</option>
+                                    {% for company in companies %}
+                                        <!-- Use company.company_id instead of company.id -->
+                                        <option value="{{ company.company_id }}">{{ company.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="role" class="form-label">Role</label>
+                                <select class="form-control" id="role" name="role" required>
+                                    <option value="">Select your role</option>
+                                    {% for role in roles %}
+                                        <option value="{{ role.id }}">{{ role.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="profile_image" class="form-label">Profile Image</label>
+                                <input class="form-control" type="file" id="profile_image" name="profile_image" accept="image/*">
+                            </div>
+                            <div class="mb-0 text-center row">
+                                <div class="col-6">
+                                    <button class="btn btn-primary rounded-pill w-100" type="button" onclick="showFirstStep()"><i class="mdi mdi-arrow-left-thin"></i> Previous</button>
+                                </div>
+                                <div class="col-6">
+                                    <button class="btn btn-success rounded-pill w-100" type="submit"><i class="mdi mdi-check-bold"></i> Submit</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                    <!-- end form -->
+                     <!-- Footer-->
+                    <footer class="footer footer-alt row">
+                        <div class="col-md-6">
+                            <p class="text-primary"><a href="#" class="text-primary ms-1"><b><i class="mdi mdi-account-multiple"></i> Users </b></a></p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="text-muted"><a href="{{ url_for('web.login') }}" class="text-muted ms-1"><b><i class="mdi mdi-account-lock-open"></i> User login</b></a></p>
+                        </div>
+                    </footer>
+
+                </div> <!-- end .card-body -->
+            </div> <!-- end .align-items-center.d-flex.h-100-->
+        </div>
+        <!-- end auth-fluid-form-box-->
+        <div class="auth-fluid-right text-center">
+            <div class="auth-user-testimonial">
+                <h2 class="mb-3">Transforming Asset Integrity with Digital Twin Intelligence</h2>
+                <p class="lead"><i class="mdi mdi-format-quote-open"></i> Optimize, Predict, Sustain . <i class="mdi mdi-format-quote-close"></i>
+                </p>
+                <p>
+                    - ATR 360 Asset Integrity Software.</br><a href="{{ url_for('web.home') }}" class="logo-light">
+                        <span><img src="{{ url_for('static', filename='assets/images/aim_images/ATR_logo.png') }}" alt="" height="40"></span>
+                    </a>
+                </p>
+            </div> <!-- end auth-user-testimonial-->
+        </div>
+        <!-- end Auth fluid right content -->
+    </div>
+
+    <!-- bundle -->
+    <script src="{{ url_for('static', filename='assets/js/vendor.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='assets/js/app.min.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        function showSecondStep() {
+            document.getElementById('firstStep').style.display = 'none';
+            document.getElementById('secondStep').style.display = 'block';
+        }
+
+        function showFirstStep() {
+            document.getElementById('secondStep').style.display = 'none';
+            document.getElementById('firstStep').style.display = 'block';
+        }
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const toastMessage = document.getElementById('toastMessage');
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                const messages = [
+                    {% for category, message in messages %}
+                        { category: '{{ category }}', message: '{{ message }}' },
+                    {% endfor %}
+                ];
+                messages.forEach(({ category, message }) => {
+                    toastMessage.querySelector('.toast-body').textContent = message;
+                    toastMessage.classList.remove('text-bg-success', 'text-bg-danger');
+                    toastMessage.classList.add('text-bg-' + category);
+                    const toast = new bootstrap.Toast(toastMessage);
+                    toast.show();
+                });
+            {% endif %}
+            {% endwith %}
+        });
+    </script>
+
+   
+
+    <script>
+        document.getElementById('company').addEventListener('change', function () {
+            const companyId = this.value;
+            console.log(`Selected Company ID: ${companyId}`);
+        });
+    </script>
+
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="toastMessage" class="toast align-items-center text-bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body">
+                    {{ message }}
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

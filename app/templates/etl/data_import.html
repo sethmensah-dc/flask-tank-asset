@@ -1,0 +1,586 @@
+{% extends "base.html"%}
+{% block DataImportPage%}
+
+                    <!-- Start Content-->
+                    <div class="container-fluid">
+                        
+                        
+
+                        <div class="row mt-4">
+                            <div class="col-lg-6 col-xxl-5">
+                                <!-- project card -->
+                                <div class="card d-block">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <button data-bs-toggle="modal" data-bs-target="#dataSourceModal" type="button" class="btn btn-danger rounded-pill"><i class="mdi mdi-connection"></i> Connect Source</button>
+                                           
+                                            <div class="dropdown">
+                                                <a href="#" class="dropdown-toggle arrow-none card-drop" data-bs-toggle="dropdown" aria-expanded="false">
+                                                    <i class="dripicons-dots-3"></i>
+                                                </a>
+                                                <div class="dropdown-menu dropdown-menu-end">
+                                                    <!-- item-->
+                                                    <a href="javascript:void(0);" class="dropdown-item"><i class="mdi mdi-pencil me-1"></i>Edit</a>
+                                                    <!-- item-->
+                                                    <a href="javascript:void(0);" class="dropdown-item"><i class="mdi mdi-delete me-1"></i>Delete</a>
+                                                    <!-- item-->
+                                                    <a href="javascript:void(0);" class="dropdown-item"><i class="mdi mdi-email-outline me-1"></i>Invite</a>
+                                                    <!-- item-->
+                                                    <a href="javascript:void(0);" class="dropdown-item"><i class="mdi mdi-exit-to-app me-1"></i>Leave</a>
+                                                </div>
+                                            </div>
+                                            <!-- project title-->
+                                        </div>
+                                       
+
+                                        <h5>Data Preview:</h5>
+
+                                       
+                                        
+                                                <form method="POST" action="{{ 'data_import_api.process_file'}}">
+                                                    <input type="hidden" name="filename" value="{{ filename }}">
+                                                    
+                                                    <div class="mb-3">
+                                                        <label for="table" class="form-label">Select Database Table</label>
+                                                        <select class="form-select" id="table" name="table" required onchange="updateMappingTable()">
+                                                            <option value="" disabled selected>Select a table</option>
+                                                            
+                                                                <option value="{{ table_name }}" {% if selected_table == table_name %}selected{% endif %}>{{ table_name }}</option>
+                                                            
+                                                        </select>
+                                                        <div class="form-text">Choose the database table to map the CSV data.</div>
+                                                    </div>
+                                                    
+                                                    <h4 class="mb-3">Sample Data Preview</h4>
+                                                    <div class="table-responsive mb-4">
+                                                        <table class="table table-striped table-bordered">
+                                                            <thead class="table-dark">
+                                                                <tr>
+                                                                    {% for column in columns %}
+                                                                        <th>{{ column }}</th>
+                                                                    {% endfor %}
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                {% for row in sample_data %}
+                                                                    <tr>
+                                                                        {% for column in columns %}
+                                                                            <td>{{ row[column] }}</td>
+                                                                        {% endfor %}
+                                                                    </tr>
+                                                                {% endfor %}
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                    
+                                                    <h4 class="mb-3">Column Mapping</h4>
+                                                    <p>Map the CSV columns to database columns below. Unmapped columns will be skipped.</p>
+                                                    
+                                                    <table class="table table-bordered" id="mapping-table">
+                                                        <thead class="table-light">
+                                                            <tr>
+                                                                <th>Database Column</th>
+                                                                <th>CSV Column</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            {% for db_col in db_columns %}
+                                                                <tr>
+                                                                    <td>{{ db_col }}</td>
+                                                                    <td>
+                                                                        <select name="{{ db_col }}" class="form-select">
+                                                                            <option value="">-- Skip --</option>
+                                                                            {% for csv_col in columns %}
+                                                                                <option value="{{ csv_col }}">{{ csv_col }}</option>
+                                                                            {% endfor %}
+                                                                        </select>
+                                                                    </td>
+                                                                </tr>
+                                                            {% endfor %}
+                                                        </tbody>
+                                                    </table>
+                                                    
+                                                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                                                        <button type="submit" class="btn btn-success">Process Data</button>
+                                                        <a href="{{ url_for('web.data_import') }}" class="btn btn-secondary">Cancel</a>
+                                                    </div>
+                                                </form>
+                                           
+                                        
+                                        
+                                        
+
+                                        
+
+                                        
+
+                                    </div> <!-- end card-body-->
+                                    
+                                </div> <!-- end card-->
+
+                                
+                            </div> <!-- end col -->
+
+                            <div class="col-xxl-7 col-lg-6">
+                                <!-- <div class="card">
+                                    <div class="card-body">
+                                        <h5 class="card-title mb-3">Progress</h5>
+                                        <div dir="ltr">
+                                            <div class="mt-3 chartjs-chart" style="height: 320px;">
+                                                <canvas id="line-chart-example"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div> -->
+                                <!-- end card-->
+
+                                
+
+                                
+                            </div>
+                        </div>
+                        <!-- end row -->
+                        
+                    </div> <!-- container -->
+
+<script>
+    function showConnectionForm() {
+        const connectionType = document.getElementById('connectionType').value;
+
+        // Hide all forms
+        document.getElementById('csvForm').style.display = 'none';
+        document.getElementById('databaseForm').style.display = 'none';
+        document.getElementById('mqttForm').style.display = 'none';
+        document.getElementById('otherForm').style.display = 'none';
+
+        // Show the selected form
+        if (connectionType === 'CSV') {
+            document.getElementById('csvForm').style.display = 'block';
+        } else if (connectionType === 'Database') {
+            document.getElementById('databaseForm').style.display = 'block';
+        } else if (connectionType === 'MQTT') {
+            document.getElementById('mqttForm').style.display = 'block';
+        } else if (connectionType === 'Other') {
+            document.getElementById('otherForm').style.display = 'block';
+        }
+    }
+</script>
+
+
+
+
+                </div> <!-- content -->
+
+               
+
+            </div>
+            <div class="modal fade" id="dataSourceModal" tabindex="-1" role="dialog" aria-labelledby="scrollableModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable" role="document">
+        <div class="modal-content">
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <h5 class="modal-title" id="scrollableModalTitle">Connection Type</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-hidden="true"></button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="modal-body">
+                <!-- Section 1: Select Connection Type -->
+                <div id="section-1">
+                    <div class="table-responsive">
+                        <table class="table table-borderless table-nowrap table-centered mb-0" id="connection-types-table">
+                            <tbody>
+                                <tr class="selectable-row" data-type="CSV">
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <img src="{{ url_for('static', filename='assets/images/aim_images/csv-icon.png') }}" 
+                                                 alt="CSV Icon" class="me-3" height="40">
+                                            <div>
+                                                <p class="m-0 d-inline-block align-middle font-16">
+                                                    <span class="text-body">CSV File</span>
+                                                    <br>
+                                                    <small class="me-2"><b>Description:</b> Upload a CSV file</small>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr class="selectable-row" data-type="Database">
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <img src="{{ url_for('static', filename='assets/images/aim_images/postgres-icon.png') }}" 
+                                                 alt="Database Icon" class="me-3" height="40">
+                                            <div>
+                                                <p class="m-0 d-inline-block align-middle font-16">
+                                                    <span class="text-body">Postgres</span>
+                                                    <br>
+                                                    <small class="me-2"><b>Description:</b> Connect Postgres to a database</small>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr class="selectable-row" data-type="MQTT">
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <img src="{{ url_for('static', filename='assets/images/aim_images/MQTT 2.png') }}" 
+                                                 alt="MQTT Icon" class="me-3" height="40">
+                                            <div>
+                                                <p class="m-0 d-inline-block align-middle font-16">
+                                                    <span class="text-body">MQTT Broker</span>
+                                                    <br>
+                                                    <small class="me-2"><b>Description:</b> Connect to an MQTT broker</small>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr class="selectable-row" data-type="Database">
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <img src="{{ url_for('static', filename='assets/images/aim_images/mysql-icon.png') }}" 
+                                                 alt="Other Icon" class="me-3" height="40">
+                                            <div>
+                                                <p class="m-0 d-inline-block align-middle font-16">
+                                                    <span class="text-body">MySQL Database</span>
+                                                    <br>
+                                                    <small class="me-2"><b>Description:</b> Connect to MySQL database</small>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr class="selectable-row" data-type="Other">
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <img src="{{ url_for('static', filename='assets/images/aim_images/opc-ua.png') }}" 
+                                                 alt="Other Icon" class="me-3" height="40">
+                                            <div>
+                                                <p class="m-0 d-inline-block align-middle font-16">
+                                                    <span class="text-body">OPC-UA</span>
+                                                    <br>
+                                                    <small class="me-2"><b>Description:</b> Connect to OPC-UA support devices</small>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Section 2: Dynamic Form -->
+                <div id="section-2" style="display: none;">
+                    <form id="dynamic-form" action="{{'data_import_api.submit_connection_form'}}" method="POST" enctype="multipart/form-data">
+                        <input type="hidden" name="connection_type" id="connection_type">
+                        <!-- Dynamic content will be added here -->
+                    </form>
+                </div>
+
+                <div id="preview-section" style="display: none; margin-top: 20px;">
+                    <h4>Data Preview:</h4>
+                    <div id="data-preview" class="table-responsive">
+                        <!-- Preview table will be dynamically added here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" id="next-button" class="btn btn-primary">Next</button>
+                <button type="button" id="previous-button" class="btn btn-info" style="display: none;">Previous</button>
+                <button type="submit" id="submit-button" class="btn btn-success" style="display: none;">Submit</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const section1 = document.getElementById('section-1');
+        const section2 = document.getElementById('section-2');
+        const previewSection = document.getElementById('preview-section');
+        const nextButton = document.getElementById('next-button');
+        const submitButton = document.getElementById('submit-button');
+        const dynamicForm = document.getElementById('dynamic-form');
+        const dataPreview = document.getElementById('data-preview');
+        const previousButton = document.getElementById('previous-button');
+        let selectedType = null;
+
+        // Handle row selection
+        document.querySelectorAll('.selectable-row').forEach(row => {
+            row.addEventListener('click', function () {
+                document.querySelectorAll('.selectable-row').forEach(r => r.classList.remove('table-active'));
+                this.classList.add('table-active');
+                selectedType = this.getAttribute('data-type');
+            });
+        });
+
+        // Handle Next button click
+        nextButton.addEventListener('click', function () {
+            if (!selectedType) {
+                alert('Please select a connection type.');
+                return;
+            }
+
+            // Hide Section 1 and show Section 2
+            section1.style.display = 'none';
+            section2.style.display = 'block';
+            nextButton.style.display = 'none'; // Hide the Next button
+            submitButton.style.display = 'inline-block'; // Show the Submit button
+            previousButton.style.display = 'inline-block'; // Show the Previous button
+
+            // Populate the dynamic form based on the selected type
+            dynamicForm.innerHTML = ''; // Clear previous content
+            if (selectedType === 'CSV') {
+                dynamicForm.innerHTML = `
+                    <div class="mb-3">
+                        <label for="csvFile" class="form-label">Upload CSV File</label>
+                        <input type="file" class="form-control" id="csvFile" accept=".csv">
+                    </div>
+                   
+                `;
+            } else if (selectedType === 'Database') {
+                dynamicForm.innerHTML = `
+                    <div class="mb-3">
+                        <label for="dbHost" class="form-label">Database Host</label>
+                        <input type="text" class="form-control" id="dbHost" placeholder="Enter database host">
+                    </div>
+                    <div class="mb-3">
+                        <label for="dbName" class="form-label">Database Name</label>
+                        <input type="text" class="form-control" id="dbName" placeholder="Enter database name">
+                    </div>
+                    <div class="mb-3">
+                        <label for="dbUser" class="form-label">Username</label>
+                        <input type="text" class="form-control" id="dbUser" placeholder="Enter username">
+                    </div>
+                    <div class="mb-3">
+                        <label for="dbPassword" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="dbPassword" placeholder="Enter password">
+                    </div>
+                    <div class="mb-3">
+                        <label for="dbPort" class="form-label">Port</label>
+                        <input type="text" class="form-control" id="dbPort" placeholder="Enter port number">
+                    </div>
+
+                `;
+            } else if (selectedType === 'MQTT') {
+                dynamicForm.innerHTML = `
+                    <div class="mb-3">
+                        <label for="mqttBroker" class="form-label">MQTT Broker URL</label>
+                        <input type="text" class="form-control" id="mqttBroker" placeholder="Enter broker URL">
+                    </div>
+                    <div class="mb-3">
+                        <label for="mqttTopic" class="form-label">Topic</label>
+                        <input type="text" class="form-control" id="mqttTopic" placeholder="Enter topic">
+                    </div>
+                    
+                `;
+            } else if (selectedType === 'Other') {
+                dynamicForm.innerHTML = `
+                    <div class="mb-3">
+                        <label for="otherDetails" class="form-label">Details</label>
+                        <textarea class="form-control" id="otherDetails" rows="3" placeholder="Enter details"></textarea>
+                    </div>
+                    
+                `;
+            }
+
+            // Attach event listener to the Preview button
+            const previewButton = document.getElementById('preview-button');
+            previewButton.addEventListener('click', function () {
+                // Fetch preview data based on the selected type
+                fetch(`/preview-data?type=${selectedType}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        // Display the preview section
+                        previewSection.style.display = 'block';
+
+                        // Populate the preview table
+                        let tableHTML = '<table class="table table-bordered"><thead><tr>';
+                        Object.keys(data[0]).forEach(key => {
+                            tableHTML += `<th>${key}</th>`;
+                        });
+                        tableHTML += '</tr></thead><tbody>';
+                        data.forEach(row => {
+                            tableHTML += '<tr>';
+                            Object.values(row).forEach(value => {
+                                tableHTML += `<td>${value}</td>`;
+                            });
+                            tableHTML += '</tr>';
+                        });
+                        tableHTML += '</tbody></table>';
+                        dataPreview.innerHTML = tableHTML;
+                    })
+                    .catch(error => {
+                        console.error('Error fetching preview data:', error);
+                        alert('Failed to fetch preview data.');
+                    });
+            });
+        });
+
+        previousButton.addEventListener('click', function () {
+            // Hide Section 2 and show Section 1
+            section1.style.display = 'block';
+            section2.style.display = 'none';
+            nextButton.style.display = 'inline-block'; // Show the Next button
+            submitButton.style.display = 'none'; // Hide the Submit button
+            previousButton.style.display = 'none'; // Hide the Previous button
+        });
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const tableBody = document.querySelector('#connection-types-table tbody');
+
+        // Fetch connection types from the server
+        fetch('/get-connection-types')
+            .then(response => response.json())
+            .then(data => {
+                tableBody.innerHTML = ''; // Clear existing rows
+                data.forEach(type => {
+                    const row = `
+                        <tr class="selectable-row" data-type="${type.name}">
+                            <td>
+                                <p class="m-0 d-inline-block align-middle font-16">
+                                    <span class="text-body">${type.name}</span>
+                                    <br>
+                                    <small class="me-2"><b>Description:</b> ${type.description}</small>
+                                </p>
+                            </td>
+                        </tr>
+                    `;
+                    tableBody.innerHTML += row;
+                });
+
+                // Reattach event listeners for row selection
+                document.querySelectorAll('.selectable-row').forEach(row => {
+                    row.addEventListener('click', function () {
+                        document.querySelectorAll('.selectable-row').forEach(r => r.classList.remove('table-active'));
+                        this.classList.add('table-active');
+                        selectedType = this.getAttribute('data-type');
+                    });
+                });
+            })
+            .catch(error => console.error('Error fetching connection types:', error));
+    });
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const databaseTableSelect = document.getElementById('databaseTable');
+        const columnMappingSection = document.getElementById('columnMappingSection');
+        const columnMappingContainer = document.getElementById('columnMappingContainer');
+        const insertDataButton = document.getElementById('insertDataButton');
+
+        // Fetch database tables and populate the dropdown
+        fetch('/get-database-tables')
+            .then(response => response.json())
+            .then(tables => {
+                tables.forEach(table => {
+                    const option = document.createElement('option');
+                    option.value = table.name;
+                    option.textContent = table.name;
+                    databaseTableSelect.appendChild(option);
+                });
+            })
+            .catch(error => console.error('Error fetching database tables:', error));
+
+        // Handle table selection
+        databaseTableSelect.addEventListener('change', function () {
+            const selectedTable = this.value;
+
+            // Fetch columns for the selected table
+            fetch(`/get-table-columns?table=${selectedTable}`)
+                .then(response => response.json())
+                .then(columns => {
+                    columnMappingContainer.innerHTML = ''; // Clear previous mappings
+                    columns.forEach(column => {
+                        const mappingRow = `
+                            <div class="mb-3">
+                                <label for="mapping-${column}" class="form-label">${column}</label>
+                                <select id="mapping-${column}" class="form-select">
+                                    <option value="" disabled selected>Map to incoming column</option>
+                                    <!-- Incoming columns will be dynamically populated -->
+                                </select>
+                            </div>
+                        `;
+                        columnMappingContainer.innerHTML += mappingRow;
+                    });
+
+                    // Populate incoming data columns for mapping
+                    fetch('/get-incoming-columns')
+                        .then(response => response.json())
+                        .then(incomingColumns => {
+                            columns.forEach(column => {
+                                const select = document.getElementById(`mapping-${column}`);
+                                incomingColumns.forEach(incomingColumn => {
+                                    const option = document.createElement('option');
+                                    option.value = incomingColumn;
+                                    option.textContent = incomingColumn;
+                                    select.appendChild(option);
+                                });
+                            });
+                        })
+                        .catch(error => console.error('Error fetching incoming columns:', error));
+
+                    columnMappingSection.style.display = 'block';
+                    insertDataButton.style.display = 'inline-block';
+                })
+                .catch(error => console.error('Error fetching table columns:', error));
+        });
+
+        // Handle Insert Data button click
+        insertDataButton.addEventListener('click', function () {
+            const selectedTable = databaseTableSelect.value;
+            const mappings = {};
+
+            // Collect column mappings
+            const mappingInputs = columnMappingContainer.querySelectorAll('select');
+            mappingInputs.forEach(input => {
+                const column = input.id.replace('mapping-', '');
+                const mappedColumn = input.value;
+                if (mappedColumn) {
+                    mappings[column] = mappedColumn;
+                }
+            });
+
+            // Mock incoming data (replace this with actual data from the source)
+            const incomingData = [
+                { incoming_col1: "value1", incoming_col2: "value2", incoming_col3: "value3" },
+                { incoming_col1: "value4", incoming_col2: "value5", incoming_col3: "value6" }
+            ];
+
+            // Send mappings, table name, and incoming data to the server
+            fetch('/insert-data', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    table: selectedTable,
+                    mappings: mappings,
+                    incoming_data: incomingData
+                }),
+            })
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success) {
+                        alert('Data inserted successfully!');
+                    } else {
+                        alert('Failed to insert data: ' + result.error);
+                    }
+                })
+                .catch(error => console.error('Error inserting data:', error));
+        });
+    });
+</script>
+            <!-- ============================================================== -->
+            <!-- End Page content -->
+            <!-- ============================================================== -->
+
+
+        </div>
+
+{% endblock%}

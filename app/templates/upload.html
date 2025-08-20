@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block CSVDataUploadPage %}
+
+<!-- <div class="container mt-1"> -->
+    <div class="row">
+        <div class="col-lg-4">
+            <div class="row">
+            <div class="card">
+                <div class="card-header">
+                    <h4>CSV Data Upload</h4>
+                </div>
+                <div class="card-body">
+            <!-- File Upload Form -->
+            <form method="POST" action="{{ url_for('web.upload_csv') }}" enctype="multipart/form-data">
+                <div class="mb-3">
+                    <label for="file" class="form-label">Select CSV File</label>
+                    <input type="file" class="form-control" id="file" name="file" accept=".csv" required>
+                </div>
+            </div>
+        </div>
+            <div class="row">  
+                <div class="card">
+                <!-- Dropdown for Selecting Database Table -->
+                <div class="card-header">
+                    <h4>Target Table</h4>
+                </div>
+                <div class="card-body">
+
+                <div class="mb-3">
+                    <label for="table" class="form-label">Select Database Table</label>
+                    <select class="form-select" id="table" name="table" required>
+                        <option value="" disabled selected>Select a table</option>
+                        {% for table_name, db_columns in tables.items() %}
+                            <option value="{{ table_name }}" {% if selected_table == table_name %}selected{% endif %}>
+                                {{ table_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                </div>
+
+        
+                <button type="submit" class="btn btn-primary">Upload</button>
+            </form>
+        </div>  
+        </div>
+        </div>
+        </div>
+    
+        <div class="col-lg-8">
+             <!-- Display Extracted Data -->
+    <div class="card">
+        <div class="card-body">
+            <p class="text-muted">Data Preview</p>
+      {% if columns and sample_data %}
+          <!-- <hr> -->
+          <h4>Data Preview</h4>
+          <div class="table-responsive">
+              <table class="table table-bordered">
+                  <thead>
+                      <tr>
+                          {% for column in columns %}
+                              <th>{{ column }}</th>
+                          {% endfor %}
+                      </tr>
+                  </thead>
+                  <tbody>
+                      {% for row in sample_data %}
+                          <tr>
+                              {% for column in columns %}
+                                  <td>{{ row[column] }}</td>
+                              {% endfor %}
+                          </tr>
+                      {% endfor %}
+                  </tbody>
+              </table>
+          </div>
+          </div>
+          </div>
+      {% endif %}
+        </div>
+
+   
+        </div>
+    <!-- Column Mapping Card -->
+    {% if selected_table and db_columns %}
+        <!-- <hr> -->
+        <div class="card mt-4">
+            <div class="card-header bg-info text-white">
+                <h4>Map Columns to {{ selected_table }} Table</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('web.process_mapping') }}">
+                    <input type="hidden" name="table" value="{{ selected_table }}">
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th class="bg-info-lighten">Target Column</th>
+                                    <th class="bg-info-lighten">Source Column</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for db_col in db_columns %}
+                                    <tr>
+                                        <td>{{ db_col }}</td>
+                                        <td>
+                                            <select name="{{ db_col }}" class="form-select">
+                                                <option value="">-- Skip --</option>
+                                                {% for csv_col in columns %}
+                                                    <option value="{{ csv_col }}">{{ csv_col }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <button type="submit" class="btn btn-success">Insert Data</button>
+                </form>
+            </div>
+        </div>
+    {% endif %}
+    <script src="{{ url_for('static', filename='assets/js/pages/demo.dashboard.js') }}"></script>
+<!-- </div> -->
+{% endblock %}

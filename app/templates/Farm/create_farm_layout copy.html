@@ -1,0 +1,735 @@
+{% extends "base.html"%}
+{% block LayoutAnotationPage %}
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        #container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        #image-container {
+            position: relative;
+            border: 2px dashed #ccc;
+            min-height: 300px;
+            overflow: hidden;
+        }
+        #uploaded-image {
+            max-width: 100%;
+            display: block;
+        }
+        #canvas-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+        .marker {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background-color: red;
+            border-radius: 50%;
+            cursor: move;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            transform: translate(-50%, -50%);
+            pointer-events: auto;
+        }
+        .marker:hover {
+            background-color: darkred;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        button, input, select {
+            padding: 8px 12px;
+        }
+        .tool-btn {
+            padding: 8px 15px;
+            border: 1px solid #ccc;
+            background: #f0f0f0;
+            cursor: pointer;
+        }
+        .tool-btn.active {
+            background: #4CAF50;
+            color: white;
+        }
+        #marker-link-form {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px;
+            border: 1px solid #ccc;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            z-index: 100;
+            width: 300px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        #workorder-list {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .export-options {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+    </style>
+    <!-- PDF Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/svg2pdf.js/1.0.0/svg2pdf.umd.min.js"></script>
+    <!-- <script src="{{ url_for('static', filename='assets/js/getFarms.js') }}"></script> -->
+
+
+        <h1>Document Annotation Tool</h1>
+        
+        <div class="controls">
+            <input type="file" id="image-upload" accept="image/*">
+            <div class="export-options">
+                <button id="save-svg-btn" style="display: none;">Save as SVG (Interactive)</button>
+                <button id="save-pdf-btn" class="btn btn-info rounded-pill" onclick="saveAsPDF()">Save as PDF (Clickable)</button>
+            </div>
+            <button id="save-data-btn" class="btn btn-info rounded-pill">Save Project</button>
+            <button id="load-btn" class="btn btn-info rounded-pill">Load Project</button>
+            <button id="clear-btn" class="btn btn-danger rounded-pill">Clear All</button>
+            
+            <div style="flex: 100%; height: 10px;"></div> <!-- Spacer -->
+            
+            <button id="marker-btn" class="tool-btn active">Markers</button>
+        </div>
+        
+        <div id="image-container">
+            <p id="placeholder-text">Upload an image to get started</p>
+            <canvas id="canvas-overlay"></canvas>
+        </div>
+    </div>
+
+    <div id="marker-link-form">
+        <h3>Link Marker to Asset</h3>
+        <div class="form-group">
+            <label for="workorder-list">Select Asset:</label>
+            <select id="workorder-list">
+                <option value="">-- Select a Asset --</option>
+                <option value="workorder-1">Tank T-101 Roof Inspection</option>
+                <option value="workorder-2">Pump P-205 Bearing Replacement</option>
+                <option value="workorder-3">Pipeline PS-34 Leak Detection</option>
+                <option value="workorder-4">Valve V-12 Actuator Calibration</option>
+                <option value="workorder-5">Fire Suppression System Test</option>
+                <option value="workorder-6">Storage Tank T-302 Corrosion Check</option>
+                <option value="workorder-7">Boiler B-01 Efficiency Tune-Up</option>
+                <option value="workorder-8">Emergency Shutdown System Test</option>
+                <option value="workorder-9">Flare Stack FS-05 Maintenance</option>
+                <option value="workorder-10">Compressor C-15 Vibration Analysis</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="marker-label">Marker Label:</label>
+            <input type="text" id="marker-label" placeholder="Optional custom label">
+        </div>
+        <div style="margin-top: 15px; text-align: right;">
+            <button id="save-link">Save</button>
+            <button id="cancel-link">Cancel</button>
+        </div>
+    
+
+    <script>
+        // PDF Libraries
+        const { jsPDF } = window.jspdf;
+        
+        // Define workOrders as a global variable
+        let workOrders = [];
+
+        // Fetch farm data and populate workOrders
+        document.addEventListener("DOMContentLoaded", function () {
+            const farmId = sessionStorage.getItem("Farm_id"); // Retrieve the farm ID from session storage
+
+            // Fetch farm data from the API
+            fetch(`/farm/${farmId}/full_report`)
+                .then(response => response.json())
+                .then(data => {
+                    const farmData = data[0]; // Assuming the API returns an array with the first item as the farm data
+                    console.log("Farm Data:", farmData);
+
+                    // Populate the global workOrders variable
+                    workOrders = farmData.assets.map(asset => ({
+                        id: asset.asset_id,
+                        title: asset.name || "Unnamed Asset",
+                        url: `https://project-viewer-bay.vercel.app/${asset.asset_id}?isAsset=true`
+                    }));
+
+                    console.log("Assets (Work Orders):", workOrders);
+
+                    // Populate the Asset dropdown
+                    populateWorkOrderDropdown(workOrders);
+                })
+                .catch(error => {
+                    console.error("Error fetching farm data:", error);
+                });
+        });
+
+        // Populate Asset dropdown
+        function populateWorkOrderDropdown(workOrders) {
+            const workorderList = document.getElementById('workorder-list');
+            workorderList.innerHTML = '<option value="">-- Select a Asset --</option>';
+            workOrders.forEach(order => {
+                const option = document.createElement('option');
+                option.value = order.id;
+                option.textContent = order.title;
+                workorderList.appendChild(option);
+            });
+        }
+
+        // Global variables
+        let markers = [];
+        let currentMarker = null;
+        let isDragging = false;
+        let offsetX, offsetY;
+        let canvas, ctx;
+
+        // DOM elements
+        const imageUpload = document.getElementById('image-upload');
+        const imageContainer = document.getElementById('image-container');
+        const placeholderText = document.getElementById('placeholder-text');
+        const saveSvgBtn = document.getElementById('save-svg-btn');
+        const savePdfBtn = document.getElementById('save-pdf-btn');
+        const saveDataBtn = document.getElementById('save-data-btn');
+        const loadBtn = document.getElementById('load-btn');
+        const clearBtn = document.getElementById('clear-btn');
+        const markerBtn = document.getElementById('marker-btn');
+        const linkForm = document.getElementById('marker-link-form');
+        const workorderList = document.getElementById('workorder-list');
+        const markerLabel = document.getElementById('marker-label');
+        const saveLinkBtn = document.getElementById('save-link');
+        const cancelLinkBtn = document.getElementById('cancel-link');
+
+        // Initialize canvas
+        function initCanvas() {
+            canvas = document.getElementById('canvas-overlay');
+            ctx = canvas.getContext('2d');
+            resizeCanvas();
+        }
+
+        function resizeCanvas() {
+            const img = document.getElementById('uploaded-image');
+            if (img) {
+                canvas.width = img.offsetWidth;
+                canvas.height = img.offsetHeight;
+            }
+        }
+
+        // Event Listeners
+        imageUpload.addEventListener('change', handleImageUpload);
+        saveSvgBtn.addEventListener('click', saveAsSVG);
+        savePdfBtn.addEventListener('click', saveAsPDF);
+        saveDataBtn.addEventListener('click', saveMarkers);
+        loadBtn.addEventListener('click', loadMarkers);
+        clearBtn.addEventListener('click', clearAll);
+        saveLinkBtn.addEventListener('click', saveMarkerLink);
+        cancelLinkBtn.addEventListener('click', closeLinkForm);
+        window.addEventListener('resize', resizeCanvas);
+
+        // Initialize
+        initCanvas();
+
+        function handleImageUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                placeholderText.style.display = 'none';
+                
+                const img = document.createElement('img');
+                img.id = 'uploaded-image';
+                img.src = event.target.result;
+                
+                img.onload = function() {
+                    // Clear previous image and markers
+                    imageContainer.innerHTML = '';
+                    markers = [];
+                    imageContainer.appendChild(img);
+                    imageContainer.appendChild(canvas);
+                    
+                    // Resize canvas to match image
+                    resizeCanvas();
+                    
+                    // Clear canvas
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    
+                    // Add click event for marker placement
+                    img.addEventListener('click', placeMarker);
+                };
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Marker functions
+        function placeMarker(e) {
+            // Don't place marker if we're dragging
+            if (isDragging) {
+                isDragging = false;
+                return;
+            }
+
+            // Get position relative to image container
+            const containerRect = imageContainer.getBoundingClientRect();
+            const x = e.clientX - containerRect.left;
+            const y = e.clientY - containerRect.top;
+
+            // Create marker
+            const marker = document.createElement('div');
+            marker.className = 'marker';
+            marker.style.left = `${x}px`;
+            marker.style.top = `${y}px`;
+            marker.textContent = markers.length + 1;
+            
+            // Add drag events
+            marker.addEventListener('mousedown', startDrag);
+            
+            // Add click event to add link
+            marker.addEventListener('click', (e) => {
+                e.stopPropagation();
+                currentMarker = marker;
+                openLinkForm();
+            });
+
+            imageContainer.appendChild(marker);
+            markers.push({
+                element: marker,
+                x,
+                y,
+                workOrderId: '',
+                workOrderTitle: '',
+                customLabel: '',
+                url: ''
+            });
+        }
+
+        function startDrag(e) {
+            e.stopPropagation();
+            isDragging = true;
+            currentMarker = e.target;
+            
+            // Calculate offset between mouse and marker position
+            const markerRect = currentMarker.getBoundingClientRect();
+            offsetX = e.clientX - markerRect.left;
+            offsetY = e.clientY - markerRect.top;
+            
+            document.addEventListener('mousemove', dragMarker);
+            document.addEventListener('mouseup', stopDrag);
+        }
+
+        function dragMarker(e) {
+            if (!isDragging) return;
+            
+            const containerRect = imageContainer.getBoundingClientRect();
+            let x = e.clientX - containerRect.left - offsetX + 15;
+            let y = e.clientY - containerRect.top - offsetY + 15;
+            
+            // Constrain to container
+            x = Math.max(15, Math.min(x, containerRect.width - 15));
+            y = Math.max(15, Math.min(y, containerRect.height - 15));
+            
+            currentMarker.style.left = `${x}px`;
+            currentMarker.style.top = `${y}px`;
+            
+            // Update marker data
+            const markerIndex = Array.from(imageContainer.children).indexOf(currentMarker) - 1;
+            if (markerIndex >= 0) {
+                markers[markerIndex].x = x;
+                markers[markerIndex].y = y;
+            }
+        }
+
+        function stopDrag() {
+            isDragging = false;
+            document.removeEventListener('mousemove', dragMarker);
+            document.removeEventListener('mouseup', stopDrag);
+        }
+
+        function openLinkForm() {
+            const markerIndex = Array.from(imageContainer.children).indexOf(currentMarker) - 1;
+            if (markerIndex >= 0) {
+                // Reset form
+                workorderList.value = markers[markerIndex].workOrderId || '';
+                markerLabel.value = markers[markerIndex].customLabel || '';
+            }
+            linkForm.style.display = 'block';
+        }
+
+        function closeLinkForm() {
+            linkForm.style.display = 'none';
+            currentMarker = null;
+        }
+
+        function saveMarkerLink() {
+            const markerIndex = Array.from(imageContainer.children).indexOf(currentMarker) - 1;
+            if (markerIndex >= 0) {
+                const selectedWorkOrderId = workorderList.value;
+                const selectedWorkOrder = workOrders.find(order => order.id === selectedWorkOrderId);
+
+                markers[markerIndex].workOrderId = selectedWorkOrderId || '';
+                markers[markerIndex].workOrderTitle = selectedWorkOrder ? selectedWorkOrder.title : '';
+                markers[markerIndex].customLabel = markerLabel.value;
+                markers[markerIndex].url = selectedWorkOrder ? selectedWorkOrder.url : '';
+
+                // Update marker appearance
+                if (markerLabel.value) {
+                    currentMarker.textContent = markerLabel.value;
+                } else if (selectedWorkOrder) {
+                    // Use abbreviated Asset title
+                    const abbrevTitle = selectedWorkOrder.title.length > 10 
+                        ? selectedWorkOrder.title.substring(0, 8) + '...' 
+                        : selectedWorkOrder.title;
+                    currentMarker.textContent = abbrevTitle;
+                }
+
+                // Add click event to redirect if Asset is selected
+                if (selectedWorkOrder) {
+                    currentMarker.style.cursor = 'pointer';
+                    currentMarker.title = selectedWorkOrder.title; // Tooltip
+                    currentMarker.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        window.open(selectedWorkOrder.url, '_blank');
+                    });
+                }
+            }
+            closeLinkForm();
+        }
+
+        function saveMarkers() {
+            const image = document.getElementById('uploaded-image');
+            if (!image) {
+                alert('Please upload an image first');
+                return;
+            }
+
+            const data = {
+                imageSrc: image.src,
+                markers: markers.map(marker => ({
+                    x: marker.x,
+                    y: marker.y,
+                    workOrderId: marker.workOrderId,
+                    workOrderTitle: marker.workOrderTitle,
+                    customLabel: marker.customLabel,
+                    url: marker.url
+                })),
+                canvasData: canvas.toDataURL()
+            };
+
+            const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'site-annotations.json';
+            a.click();
+        }
+
+        function loadMarkers() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            
+            input.onchange = e => {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                const reader = new FileReader();
+                reader.onload = event => {
+                    try {
+                        const data = JSON.parse(event.target.result);
+                        
+                        // Load image
+                        const img = document.createElement('img');
+                        img.id = 'uploaded-image';
+                        img.src = data.imageSrc;
+                        
+                        imageContainer.innerHTML = '';
+                        placeholderText.style.display = 'none';
+                        imageContainer.appendChild(img);
+                        imageContainer.appendChild(canvas);
+                        
+                        img.onload = function() {
+                            resizeCanvas();
+                            
+                            // Clear existing markers
+                            markers = [];
+                            
+                            // Load canvas drawing if exists
+                            if (data.canvasData) {
+                                const canvasImg = new Image();
+                                canvasImg.onload = function() {
+                                    ctx.drawImage(canvasImg, 0, 0, canvas.width, canvas.height);
+                                };
+                                canvasImg.src = data.canvasData;
+                            } else {
+                                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                            }
+                            
+                            // Create markers
+                            if (data.markers) {
+                                data.markers.forEach((markerData) => {
+                                    const marker = document.createElement('div');
+                                    marker.className = 'marker';
+                                    marker.style.left = `${markerData.x}px`;
+                                    marker.style.top = `${markerData.y}px`;
+                                    
+                                    // Set marker label
+                                    if (markerData.customLabel) {
+                                        marker.textContent = markerData.customLabel;
+                                    } else if (markerData.workOrderTitle) {
+                                        const abbrevTitle = markerData.workOrderTitle.length > 10 
+                                            ? markerData.workOrderTitle.substring(0, 8) + '...' 
+                                            : markerData.workOrderTitle;
+                                        marker.textContent = abbrevTitle;
+                                    } else {
+                                        marker.textContent = markers.length + 1;
+                                    }
+                                    
+                                    // Add drag events
+                                    marker.addEventListener('mousedown', startDrag);
+                                    
+                                    // Add click event to add/edit link
+                                    marker.addEventListener('click', (e) => {
+                                        e.stopPropagation();
+                                        currentMarker = marker;
+                                        openLinkForm();
+                                    });
+                                    
+                                    // Add redirect if Asset exists
+                                    if (markerData.workOrderId && markerData.url) {
+                                        marker.style.cursor = 'pointer';
+                                        marker.title = markerData.workOrderTitle;
+                                        marker.addEventListener('click', (e) => {
+                                            e.stopPropagation();
+                                            window.open(markerData.url, '_blank');
+                                        });
+                                    }
+                                    
+                                    imageContainer.appendChild(marker);
+                                    markers.push({
+                                        element: marker,
+                                        x: markerData.x,
+                                        y: markerData.y,
+                                        workOrderId: markerData.workOrderId,
+                                        workOrderTitle: markerData.workOrderTitle,
+                                        customLabel: markerData.customLabel,
+                                        url: markerData.url
+                                    });
+                                });
+                            }
+                            
+                            // Re-add click event for marker placement
+                            img.addEventListener('click', placeMarker);
+                        };
+                        
+                    } catch (error) {
+                        alert('Error loading data: ' + error.message);
+                    }
+                };
+                reader.readAsText(file);
+            };
+            
+            input.click();
+        }
+
+        function saveAsSVG() {
+            const img = document.getElementById('uploaded-image');
+            if (!img) {
+                alert('Please upload an image first');
+                return;
+            }
+
+            // Create SVG element
+            const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+            svg.setAttribute("width", img.width);
+            svg.setAttribute("height", img.height);
+            svg.setAttribute("viewBox", `0 0 ${img.width} ${img.height}`);
+
+            // Add image
+            const image = document.createElementNS("http://www.w3.org/2000/svg", "image");
+            image.setAttribute("href", img.src);
+            image.setAttribute("width", "100%");
+            image.setAttribute("height", "100%");
+            svg.appendChild(image);
+
+            // Add markers as clickable circles
+            markers.forEach(marker => {
+                const circle = document.createElementNS("http://www.w3.org/2000/svg", "a");
+                if (marker.url) {
+                    circle.setAttribute("href", marker.url);
+                    circle.setAttribute("target", "_blank");
+                }
+                
+                const circleShape = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                circleShape.setAttribute("cx", marker.x);
+                circleShape.setAttribute("cy", marker.y);
+                circleShape.setAttribute("r", "15");
+                circleShape.setAttribute("fill", "red");
+                circleShape.setAttribute("stroke", "darkred");
+                circleShape.setAttribute("stroke-width", "2");
+                
+                circle.appendChild(circleShape);
+                
+                // Add text
+                const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                text.setAttribute("x", marker.x);
+                text.setAttribute("y", marker.y);
+                text.setAttribute("text-anchor", "middle");
+                text.setAttribute("dominant-baseline", "middle");
+                text.setAttribute("fill", "white");
+                text.setAttribute("font-weight", "bold");
+                text.setAttribute("font-size", "12");
+                text.textContent = marker.customLabel || 
+                                 (marker.workOrderTitle ? marker.workOrderTitle.substring(0, 3) : markers.indexOf(marker) + 1);
+                
+                circle.appendChild(text);
+                
+                // Add Asset title as tooltip
+                if (marker.workOrderTitle) {
+                    const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
+                    title.textContent = marker.workOrderTitle;
+                    circle.appendChild(title);
+                }
+                
+                svg.appendChild(circle);
+            });
+
+            // Convert SVG to string
+            const serializer = new XMLSerializer();
+            const svgStr = serializer.serializeToString(svg);
+            
+            // Create download link
+            const blob = new Blob([svgStr], { type: 'image/svg+xml' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'site-annotations.svg';
+            a.click();
+        }
+
+        function saveAsPDF() {
+            const img = document.getElementById('uploaded-image');
+            if (!img) {
+                alert('Please upload an image first');
+                return;
+            }
+
+            // Create a temporary canvas to combine image and markers
+            const tempCanvas = document.createElement('canvas');
+            const tempCtx = tempCanvas.getContext('2d');
+
+            // Set canvas size
+            tempCanvas.width = img.width;
+            tempCanvas.height = img.height;
+
+            // Draw the original image
+            tempCtx.drawImage(img, 0, 0, tempCanvas.width, tempCanvas.height);
+
+            // Draw the overlay canvas (user drawings)
+            tempCtx.drawImage(canvas, 0, 0);
+
+            // Convert canvas to image data URL
+            const imgData = tempCanvas.toDataURL('image/jpeg', 0.8);
+
+            // Create PDF
+            const pdf = new jsPDF({
+                orientation: tempCanvas.width > tempCanvas.height ? 'landscape' : 'portrait',
+                unit: 'px',
+                format: [tempCanvas.width, tempCanvas.height]
+            });
+
+            // Add image to PDF
+            pdf.addImage(imgData, 'JPEG', 0, 0, tempCanvas.width, tempCanvas.height);
+
+            // Add markers as clickable annotations
+            markers.forEach(marker => {
+                if (marker.url) {
+                    const x = marker.x - 20;
+                    const y = marker.y - 20;
+                    const width = 40;
+                    const height = 40;
+
+                    pdf.link(x, y, width, height, { url: marker.url });
+                    pdf.setFillColor(255, 0, 0);
+                    pdf.circle(marker.x, marker.y, 15, 'F');
+                    pdf.setTextColor(255, 255, 255);
+                    pdf.setFontSize(12);
+                    pdf.text(
+                        marker.customLabel || 
+                        (marker.workOrderTitle ? marker.workOrderTitle.substring(0, 3) : markers.indexOf(marker) + 1),
+                        marker.x,
+                        marker.y,
+                        { align: 'center', baseline: 'middle' }
+                    );
+                }
+            });
+
+            // Send the PDF to the server
+            const pdfBlob = pdf.output('blob');
+            const formData = new FormData();
+            
+            const farmId = sessionStorage.getItem("Farm_id") || "default_farm_id"; // Replace with actual farm ID
+            formData.append('pdf', pdfBlob, `${farmId}.pdf`);
+
+            fetch('/save_pdf', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (response.ok) {
+                    alert('PDF saved successfully!');
+                } else {
+                    alert('Failed to save PDF.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        }
+
+        function clearAll() {
+            if (confirm('Are you sure you want to clear all annotations?')) {
+                markers = [];
+                const image = document.getElementById('uploaded-image');
+                if (image) {
+                    imageContainer.innerHTML = '';
+                    imageContainer.appendChild(image);
+                    imageContainer.appendChild(canvas);
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                } else {
+                    imageContainer.innerHTML = '';
+                    placeholderText.style.display = 'block';
+                }
+            }
+        }
+    </script>
+
+    
+    {%endblock%}

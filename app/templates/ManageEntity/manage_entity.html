@@ -1,0 +1,95 @@
+
+{%extends "base.html"%}
+{% block EntityManagementPage %}
+<div class="content mt-1">
+        <!-- Topbar Start -->
+ 
+            <!-- end page title -->
+                 
+            <div class="row">
+                
+
+                <div class="col-lg-12">
+                    {% include 'ManageEntity/farms_table.html' %}
+                    {% include 'Farm/edit_farm.html' %}
+                </div> <!-- end col-->
+            </div> <!-- end row -->
+
+           
+       
+</div> <!-- content-page -->
+
+
+<!-- /End-bar -->
+
+<!-- bundle -->
+<script src="{{ url_for('static', filename='assets/js/vendor.min.js') }}"></script>
+<script src="{{ url_for('static', filename='assets/js/app.min.js') }}"></script>
+
+<!-- third party js -->
+<script src="{{ url_for('static', filename='assets/js/vendor/apexcharts.min.js') }}"></script>
+<script src="{{ url_for('static', filename='assets/js/vendor/jquery-jvectormap-1.2.2.min.js') }}"></script>
+<script src="{{ url_for('static', filename='assets/js/vendor/jquery-jvectormap-world-mill-en.js') }}"></script>
+<!--script src="{{ url_for('static', filename='assets/js/getTanks.js') }}"></script>
+third party js ends -->
+<script src="{{ url_for('static', filename='assets/js/getFarms.js') }}"></script>
+
+<!-- demo app -->
+<script src="{{ url_for('static', filename='assets/js/pages/demo.dashboard.js') }}"></script>
+<!-- end demo js-->
+<!-- <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        fetch('/api/growth/metrics?period=month')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('company-count').innerText = data.totals.companies;
+                document.getElementById('company-growth').innerText = `${data.new_percentage.companies}%`;
+
+                document.getElementById('tank-count').innerText = data.totals.tanks;
+                document.getElementById('tank-growth').innerText = `${data.new_percentage.tanks}%`;
+
+                document.getElementById('asset-count').innerText = data.totals.assets;
+                document.getElementById('asset-growth').innerText = `${data.new_percentage.assets}%`;
+            })
+            .catch(error => console.error('Error fetching growth metrics:', error));
+
+        fetch('/api/tanks/top')
+            .then(response => response.json())
+            .then(data => {
+                const topTankFarmsContainer = document.getElementById('top-tank-farms');
+                topTankFarmsContainer.innerHTML = ''; // Clear existing content
+
+                data.forEach(tank => {
+                    const tankFarmElement = document.createElement('div');
+                    tankFarmElement.innerHTML = `
+                        <h5 class="mb-1 mt-0 fw-normal">${tank.name}</h5>
+                        <div class="progress-w-percent">
+                            <span class="progress-value fw-bold">${tank.activeAssetCount} Assets</span>
+                            <div class="progress progress-sm">
+                                <div class="progress-bar" role="progressbar" style="width: 50" aria-valuenow="${tank.activeAssetCount}" aria-valuemin="0" aria-valuemax="100" title="${tank.activeAssetCount} Active Assets"></div>
+                            </div>
+                        </div>
+                    `;
+                    topTankFarmsContainer.appendChild(tankFarmElement);
+                });
+            })
+            .catch(error => console.error('Error fetching top tank farms:', error));
+    });
+</script> -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const company_Id =document.getElementById("farm_company_id").value;
+       
+        display_farms_manage_asset(company_Id);
+    });
+</script>
+<script TYPE="text/javascript">
+    $(document).ready(function () {
+        $('#mydata').DataTable();
+    });
+
+
+
+</script>
+{%endblock%}
+

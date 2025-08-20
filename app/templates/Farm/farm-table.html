@@ -1,0 +1,89 @@
+<style>
+    /* Status background colors */
+    .status-label {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 5px;
+        font-weight: bold;
+        color: #000;
+    }
+    
+    .status-inactive {
+        background-color: #be1523; /* Light red */
+        animation: blink 1s infinite; /* Blinking effect */
+    }
+    
+    .status-active {
+        background-color: #22d44c; /* Light green */
+    }
+    
+    .status-other {
+        background-color: #fff3cd; /* Light gold */
+    }
+    
+    /* Blinking animation for inactive status */
+    @keyframes blink {
+        0% {
+            opacity: 1;
+        }
+        50% {
+            opacity: 0.5;
+        }
+        100% {
+            opacity: 1;
+        }
+    }
+</style>
+
+<table id="farms-table" class="table table-hover table-centered table-sm mb-0">
+    <thead class="table-light">
+        <tr>
+            <th>#</th>
+            <th>Farm Name</th>
+            <th>Description</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody id="farms-table-body">
+        <!-- Rows will be dynamically populated using JavaScript -->
+    </tbody>
+</table>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const company_id = "{{ company_id }}";
+        // Fetch farm data and dynamically populate the table
+        fetch(`/api/company/${company_id}/farms/top`)
+            .then(response => response.json())
+            .then(data => {
+                const tableBody = document.getElementById("farms-table-body");
+                tableBody.innerHTML = ""; // Clear existing rows
+
+                data.forEach((farm, index) => {
+                    const row = `
+                        <tr onclick="window.location='/farm-dashboard/farm/${farm.id}/company/${farm.company_id}';" style="cursor: pointer;">
+                            <td>${index + 1}</td>
+                            <td>${farm.name}</td>
+                            <td>${farm.description}</td>
+                            <td>
+                                <span class="badge ${farm.status === 'inactive' ? 'bg-danger' : farm.status === 'active' ? 'bg-success' : 'bg-warning text-dark'}">
+                                    ${farm.status}
+                                </span>
+                            </td>
+                        </tr>
+                    `;
+                    tableBody.insertAdjacentHTML("beforeend", row);
+                });
+
+                // Initialize DataTables after populating the table
+                $('#farms-table').DataTable({
+                    paging: true,         // Enable pagination
+                    searching: true,      // Enable live search
+                    ordering: true,       // Enable column sorting
+                    pageLength: 10,       // Number of rows per page
+                    lengthChange: true,   // Allow user to change rows per page
+                });
+            })
+            .catch(error => console.error("Error fetching farm data:", error));
+    });
+</script>

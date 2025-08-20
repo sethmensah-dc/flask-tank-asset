@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='assets/images/aim_images/ATR_icon.ico') }}">
+    <title>ATR AIM | Welcome</title>
+    <style>
+        /* General Reset */
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+            color: #fff;
+            height: 100%;
+            overflow: hidden; /* Prevent scrolling */
+        }
+
+        /* Animation Canvas */
+        #animation-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Hero Section */
+        .hero {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            height: 100vh;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero img {
+            width: 300px;
+            margin-bottom: 20px;
+            /* box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3); Add shadow to the image */
+            /* border-radius: 5px; Optional: Add rounded corners */
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            max-width: 700px;
+            line-height: 1.6;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero .btn {
+            display: inline-block;
+            padding: 15px 30px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #4facfe;
+            background: #fff;
+            border: none;
+            border-radius: 25px;
+            text-decoration: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .hero .btn:hover {
+            background: #f1f1f1;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            font-size: 0.9rem;
+            z-index: 1;
+        }
+
+        .footer a {
+            color: #fff;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <!-- Animation Canvas -->
+    <canvas id="animation-canvas"></canvas>
+
+    <!-- Content -->
+    <div class="hero">
+        <img src="{{ url_for('static', filename='assets/images/aim_images/ATR_logo.png') }}" alt="ATR Logo">
+        <h1>Welcome to ATR Asset Integrity Platform</h1>
+        <p>Streamline your asset management with our cutting-edge platform with Digital Twin intelligence. Manage assets, work orders, and more with ease and efficiency.</p>
+        <a href="{{ url_for('web.login') }}" class="btn">Get Started - Login</a>
+    </div>
+    <div class="footer">
+        <p>&copy; 2025 Asset Integrity 3D. All rights reserved. <a href="/login">Login</a></p>
+    </div>
+
+    <script>
+        // Animation Script
+        const canvas = document.getElementById('animation-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Set canvas to full window size
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        
+        // Configuration
+        const config = {
+            dotCount: 40,
+            lineDistance: 150,
+            dotSize: 2,
+            lineWidth: 50,
+            speed: 0.5,
+            lineColor: 'rgba(255, 255, 255, 255)',
+            dotColor: 'rgba(255, 255, 255, 0.6)'
+        };
+        
+        // Create dots
+        const dots = [];
+        for (let i = 0; i < config.dotCount; i++) {
+            dots.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                vx: (Math.random() - 0.5) * config.speed,
+                vy: (Math.random() - 0.5) * config.speed
+            });
+        }
+        
+        // Animation loop
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Update and draw dots
+            dots.forEach(dot => {
+                // Move dots
+                dot.x += dot.vx;
+                dot.y += dot.vy;
+                
+                // Bounce off edges
+                if (dot.x < 0 || dot.x > canvas.width) dot.vx *= -1;
+                if (dot.y < 0 || dot.y > canvas.height) dot.vy *= -1;
+                
+                // Draw dot
+                ctx.beginPath();
+                ctx.arc(dot.x, dot.y, config.dotSize, 0, Math.PI * 2);
+                ctx.fillStyle = config.dotColor;
+                ctx.fill();
+            });
+            
+            // Draw lines between nearby dots
+            for (let i = 0; i < dots.length; i++) {
+                for (let j = i + 1; j < dots.length; j++) {
+                    const dx = dots[i].x - dots[j].x;
+                    const dy = dots[i].y - dots[j].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < config.lineDistance) {
+                        const opacity = 1 - (distance / config.lineDistance);
+                        ctx.beginPath();
+                        ctx.moveTo(dots[i].x, dots[i].y);
+                        ctx.lineTo(dots[j].x, dots[j].y);
+                        ctx.strokeStyle = `rgba(255, 255, 255, ${opacity * 0.15})`;
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                    }
+                }
+            }
+            
+            requestAnimationFrame(animate);
+        }
+        
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+        });
+        
+        // Start animation
+        animate();
+    </script>
+</body>
+</html>
